@@ -1,0 +1,1207 @@
+{
+  "backupSuperPods": [
+    {
+      "superNodeId": "backup-sn-01",
+      "devices": [
+        {
+          "mgmtIp": "192.0.2.21",
+          "deviceType": "AI_SERVER"
+        },
+        {
+          "mgmtIp": "192.0.2.22",
+          "deviceType": "AI_SERVER"
+        },
+        {
+          "mgmtIp": "192.0.2.11",
+          "deviceType": "ELECTRIC_SWITCH",
+          "planeId": "p1"
+        },
+        {
+          "mgmtIp": "192.0.2.12",
+          "deviceType": "ELECTRIC_SWITCH",
+          "planeId": "p2"
+        },
+        {
+          "mgmtIp": "192.0.2.13",
+          "deviceType": "ELECTRIC_SWITCH",
+          "planeId": "p3"
+        },
+        {
+          "mgmtIp": "192.0.2.14",
+          "deviceType": "ELECTRIC_SWITCH",
+          "planeId": "p4"
+        },
+        {
+          "mgmtIp": "192.0.2.15",
+          "deviceType": "ELECTRIC_SWITCH",
+          "planeId": "p5"
+        },
+        {
+          "mgmtIp": "192.0.2.16",
+          "deviceType": "ELECTRIC_SWITCH",
+          "planeId": "p6"
+        },
+        {
+          "mgmtIp": "192.0.2.17",
+          "deviceType": "ELECTRIC_SWITCH",
+          "planeId": "p7"
+        },
+        {
+          "mgmtIp": "192.0.2.10",
+          "deviceType": "OCS"
+        }
+      ],
+      "intraDeviceLinks": [],
+      "interDeviceLinks": [
+        {
+          "srcDeviceIp": "192.0.2.11",
+          "srcPortName": "ge0/1",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-1(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.11",
+          "srcPortName": "ge0/2",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-2(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.11",
+          "srcPortName": "ge0/3",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-3(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.11",
+          "srcPortName": "ge0/4",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-4(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.11",
+          "srcPortName": "ge0/5",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-5(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.11",
+          "srcPortName": "ge0/6",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-6(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.11",
+          "srcPortName": "ge0/7",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-7(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.11",
+          "srcPortName": "ge0/8",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-8(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.12",
+          "srcPortName": "ge0/1",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-9(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.12",
+          "srcPortName": "ge0/2",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-10(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.12",
+          "srcPortName": "ge0/3",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-11(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.12",
+          "srcPortName": "ge0/4",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-12(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.12",
+          "srcPortName": "ge0/5",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-13(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.12",
+          "srcPortName": "ge0/6",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-14(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.12",
+          "srcPortName": "ge0/7",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-15(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.12",
+          "srcPortName": "ge0/8",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-16(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.13",
+          "srcPortName": "ge0/1",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-17(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.13",
+          "srcPortName": "ge0/2",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-18(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.13",
+          "srcPortName": "ge0/3",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-19(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.13",
+          "srcPortName": "ge0/4",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-20(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.13",
+          "srcPortName": "ge0/5",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-21(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.13",
+          "srcPortName": "ge0/6",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-22(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.13",
+          "srcPortName": "ge0/7",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-23(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.13",
+          "srcPortName": "ge0/8",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-24(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.14",
+          "srcPortName": "ge0/1",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-25(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.14",
+          "srcPortName": "ge0/2",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-26(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.14",
+          "srcPortName": "ge0/3",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-27(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.14",
+          "srcPortName": "ge0/4",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-28(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.14",
+          "srcPortName": "ge0/5",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-29(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.14",
+          "srcPortName": "ge0/6",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-30(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.14",
+          "srcPortName": "ge0/7",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-31(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.14",
+          "srcPortName": "ge0/8",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-32(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.15",
+          "srcPortName": "ge0/1",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-33(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.15",
+          "srcPortName": "ge0/2",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-34(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.15",
+          "srcPortName": "ge0/3",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-35(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.15",
+          "srcPortName": "ge0/4",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-36(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.15",
+          "srcPortName": "ge0/5",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-37(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.15",
+          "srcPortName": "ge0/6",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-38(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.15",
+          "srcPortName": "ge0/7",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-39(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.15",
+          "srcPortName": "ge0/8",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-40(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.16",
+          "srcPortName": "ge0/1",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-41(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.16",
+          "srcPortName": "ge0/2",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-42(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.16",
+          "srcPortName": "ge0/3",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-43(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.16",
+          "srcPortName": "ge0/4",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-44(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.16",
+          "srcPortName": "ge0/5",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-45(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.16",
+          "srcPortName": "ge0/6",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-46(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.16",
+          "srcPortName": "ge0/7",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-47(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.16",
+          "srcPortName": "ge0/8",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-48(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.17",
+          "srcPortName": "ge0/1",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-49(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.17",
+          "srcPortName": "ge0/2",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-50(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.17",
+          "srcPortName": "ge0/3",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-51(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.17",
+          "srcPortName": "ge0/4",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-52(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.17",
+          "srcPortName": "ge0/5",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-53(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.17",
+          "srcPortName": "ge0/6",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-54(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.17",
+          "srcPortName": "ge0/7",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-55(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        },
+        {
+          "srcDeviceIp": "192.0.2.17",
+          "srcPortName": "ge0/8",
+          "dstDeviceIp": "192.0.2.10",
+          "dstPortName": "1-56(ODU)",
+          "linkType": "ELECTRIC_SWITCH_TO_OCS_DOWNLINK"
+        }
+      ],
+      "crossSuperPodLinks": [
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-1(ODU)",
+          "workSwitchIp": "198.51.100.1",
+          "workSwitchPortName": "ge0/1"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-2(ODU)",
+          "workSwitchIp": "198.51.100.1",
+          "workSwitchPortName": "ge0/2"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-3(ODU)",
+          "workSwitchIp": "198.51.100.1",
+          "workSwitchPortName": "ge0/3"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-4(ODU)",
+          "workSwitchIp": "198.51.100.1",
+          "workSwitchPortName": "ge0/4"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-5(ODU)",
+          "workSwitchIp": "198.51.100.1",
+          "workSwitchPortName": "ge0/5"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-6(ODU)",
+          "workSwitchIp": "198.51.100.1",
+          "workSwitchPortName": "ge0/6"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-7(ODU)",
+          "workSwitchIp": "198.51.100.1",
+          "workSwitchPortName": "ge0/7"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-8(ODU)",
+          "workSwitchIp": "198.51.100.1",
+          "workSwitchPortName": "ge0/8"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-9(ODU)",
+          "workSwitchIp": "198.51.100.2",
+          "workSwitchPortName": "ge0/1"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-10(ODU)",
+          "workSwitchIp": "198.51.100.2",
+          "workSwitchPortName": "ge0/2"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-11(ODU)",
+          "workSwitchIp": "198.51.100.2",
+          "workSwitchPortName": "ge0/3"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-12(ODU)",
+          "workSwitchIp": "198.51.100.2",
+          "workSwitchPortName": "ge0/4"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-13(ODU)",
+          "workSwitchIp": "198.51.100.2",
+          "workSwitchPortName": "ge0/5"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-14(ODU)",
+          "workSwitchIp": "198.51.100.2",
+          "workSwitchPortName": "ge0/6"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-15(ODU)",
+          "workSwitchIp": "198.51.100.2",
+          "workSwitchPortName": "ge0/7"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-16(ODU)",
+          "workSwitchIp": "198.51.100.2",
+          "workSwitchPortName": "ge0/8"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-17(ODU)",
+          "workSwitchIp": "198.51.100.3",
+          "workSwitchPortName": "ge0/1"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-18(ODU)",
+          "workSwitchIp": "198.51.100.3",
+          "workSwitchPortName": "ge0/2"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-19(ODU)",
+          "workSwitchIp": "198.51.100.3",
+          "workSwitchPortName": "ge0/3"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-20(ODU)",
+          "workSwitchIp": "198.51.100.3",
+          "workSwitchPortName": "ge0/4"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-21(ODU)",
+          "workSwitchIp": "198.51.100.3",
+          "workSwitchPortName": "ge0/5"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-22(ODU)",
+          "workSwitchIp": "198.51.100.3",
+          "workSwitchPortName": "ge0/6"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-23(ODU)",
+          "workSwitchIp": "198.51.100.3",
+          "workSwitchPortName": "ge0/7"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-24(ODU)",
+          "workSwitchIp": "198.51.100.3",
+          "workSwitchPortName": "ge0/8"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-25(ODU)",
+          "workSwitchIp": "198.51.100.4",
+          "workSwitchPortName": "ge0/1"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-26(ODU)",
+          "workSwitchIp": "198.51.100.4",
+          "workSwitchPortName": "ge0/2"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-27(ODU)",
+          "workSwitchIp": "198.51.100.4",
+          "workSwitchPortName": "ge0/3"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-28(ODU)",
+          "workSwitchIp": "198.51.100.4",
+          "workSwitchPortName": "ge0/4"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-29(ODU)",
+          "workSwitchIp": "198.51.100.4",
+          "workSwitchPortName": "ge0/5"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-30(ODU)",
+          "workSwitchIp": "198.51.100.4",
+          "workSwitchPortName": "ge0/6"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-31(ODU)",
+          "workSwitchIp": "198.51.100.4",
+          "workSwitchPortName": "ge0/7"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-32(ODU)",
+          "workSwitchIp": "198.51.100.4",
+          "workSwitchPortName": "ge0/8"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-33(ODU)",
+          "workSwitchIp": "198.51.100.5",
+          "workSwitchPortName": "ge0/1"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-34(ODU)",
+          "workSwitchIp": "198.51.100.5",
+          "workSwitchPortName": "ge0/2"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-35(ODU)",
+          "workSwitchIp": "198.51.100.5",
+          "workSwitchPortName": "ge0/3"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-36(ODU)",
+          "workSwitchIp": "198.51.100.5",
+          "workSwitchPortName": "ge0/4"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-37(ODU)",
+          "workSwitchIp": "198.51.100.5",
+          "workSwitchPortName": "ge0/5"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-38(ODU)",
+          "workSwitchIp": "198.51.100.5",
+          "workSwitchPortName": "ge0/6"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-39(ODU)",
+          "workSwitchIp": "198.51.100.5",
+          "workSwitchPortName": "ge0/7"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-40(ODU)",
+          "workSwitchIp": "198.51.100.5",
+          "workSwitchPortName": "ge0/8"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-41(ODU)",
+          "workSwitchIp": "198.51.100.6",
+          "workSwitchPortName": "ge0/1"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-42(ODU)",
+          "workSwitchIp": "198.51.100.6",
+          "workSwitchPortName": "ge0/2"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-43(ODU)",
+          "workSwitchIp": "198.51.100.6",
+          "workSwitchPortName": "ge0/3"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-44(ODU)",
+          "workSwitchIp": "198.51.100.6",
+          "workSwitchPortName": "ge0/4"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-45(ODU)",
+          "workSwitchIp": "198.51.100.6",
+          "workSwitchPortName": "ge0/5"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-46(ODU)",
+          "workSwitchIp": "198.51.100.6",
+          "workSwitchPortName": "ge0/6"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-47(ODU)",
+          "workSwitchIp": "198.51.100.6",
+          "workSwitchPortName": "ge0/7"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-48(ODU)",
+          "workSwitchIp": "198.51.100.6",
+          "workSwitchPortName": "ge0/8"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-49(ODU)",
+          "workSwitchIp": "198.51.100.7",
+          "workSwitchPortName": "ge0/1"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-50(ODU)",
+          "workSwitchIp": "198.51.100.7",
+          "workSwitchPortName": "ge0/2"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-51(ODU)",
+          "workSwitchIp": "198.51.100.7",
+          "workSwitchPortName": "ge0/3"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-52(ODU)",
+          "workSwitchIp": "198.51.100.7",
+          "workSwitchPortName": "ge0/4"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-53(ODU)",
+          "workSwitchIp": "198.51.100.7",
+          "workSwitchPortName": "ge0/5"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-54(ODU)",
+          "workSwitchIp": "198.51.100.7",
+          "workSwitchPortName": "ge0/6"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-55(ODU)",
+          "workSwitchIp": "198.51.100.7",
+          "workSwitchPortName": "ge0/7"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "2-56(ODU)",
+          "workSwitchIp": "198.51.100.7",
+          "workSwitchPortName": "ge0/8"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-1(ODU)",
+          "workSwitchIp": "203.0.113.1",
+          "workSwitchPortName": "ge0/1"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-2(ODU)",
+          "workSwitchIp": "203.0.113.1",
+          "workSwitchPortName": "ge0/2"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-3(ODU)",
+          "workSwitchIp": "203.0.113.1",
+          "workSwitchPortName": "ge0/3"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-4(ODU)",
+          "workSwitchIp": "203.0.113.1",
+          "workSwitchPortName": "ge0/4"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-5(ODU)",
+          "workSwitchIp": "203.0.113.1",
+          "workSwitchPortName": "ge0/5"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-6(ODU)",
+          "workSwitchIp": "203.0.113.1",
+          "workSwitchPortName": "ge0/6"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-7(ODU)",
+          "workSwitchIp": "203.0.113.1",
+          "workSwitchPortName": "ge0/7"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-8(ODU)",
+          "workSwitchIp": "203.0.113.1",
+          "workSwitchPortName": "ge0/8"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-9(ODU)",
+          "workSwitchIp": "203.0.113.2",
+          "workSwitchPortName": "ge0/1"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-10(ODU)",
+          "workSwitchIp": "203.0.113.2",
+          "workSwitchPortName": "ge0/2"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-11(ODU)",
+          "workSwitchIp": "203.0.113.2",
+          "workSwitchPortName": "ge0/3"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-12(ODU)",
+          "workSwitchIp": "203.0.113.2",
+          "workSwitchPortName": "ge0/4"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-13(ODU)",
+          "workSwitchIp": "203.0.113.2",
+          "workSwitchPortName": "ge0/5"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-14(ODU)",
+          "workSwitchIp": "203.0.113.2",
+          "workSwitchPortName": "ge0/6"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-15(ODU)",
+          "workSwitchIp": "203.0.113.2",
+          "workSwitchPortName": "ge0/7"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-16(ODU)",
+          "workSwitchIp": "203.0.113.2",
+          "workSwitchPortName": "ge0/8"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-17(ODU)",
+          "workSwitchIp": "203.0.113.3",
+          "workSwitchPortName": "ge0/1"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-18(ODU)",
+          "workSwitchIp": "203.0.113.3",
+          "workSwitchPortName": "ge0/2"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-19(ODU)",
+          "workSwitchIp": "203.0.113.3",
+          "workSwitchPortName": "ge0/3"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-20(ODU)",
+          "workSwitchIp": "203.0.113.3",
+          "workSwitchPortName": "ge0/4"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-21(ODU)",
+          "workSwitchIp": "203.0.113.3",
+          "workSwitchPortName": "ge0/5"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-22(ODU)",
+          "workSwitchIp": "203.0.113.3",
+          "workSwitchPortName": "ge0/6"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-23(ODU)",
+          "workSwitchIp": "203.0.113.3",
+          "workSwitchPortName": "ge0/7"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-24(ODU)",
+          "workSwitchIp": "203.0.113.3",
+          "workSwitchPortName": "ge0/8"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-25(ODU)",
+          "workSwitchIp": "203.0.113.4",
+          "workSwitchPortName": "ge0/1"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-26(ODU)",
+          "workSwitchIp": "203.0.113.4",
+          "workSwitchPortName": "ge0/2"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-27(ODU)",
+          "workSwitchIp": "203.0.113.4",
+          "workSwitchPortName": "ge0/3"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-28(ODU)",
+          "workSwitchIp": "203.0.113.4",
+          "workSwitchPortName": "ge0/4"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-29(ODU)",
+          "workSwitchIp": "203.0.113.4",
+          "workSwitchPortName": "ge0/5"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-30(ODU)",
+          "workSwitchIp": "203.0.113.4",
+          "workSwitchPortName": "ge0/6"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-31(ODU)",
+          "workSwitchIp": "203.0.113.4",
+          "workSwitchPortName": "ge0/7"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-32(ODU)",
+          "workSwitchIp": "203.0.113.4",
+          "workSwitchPortName": "ge0/8"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-33(ODU)",
+          "workSwitchIp": "203.0.113.5",
+          "workSwitchPortName": "ge0/1"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-34(ODU)",
+          "workSwitchIp": "203.0.113.5",
+          "workSwitchPortName": "ge0/2"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-35(ODU)",
+          "workSwitchIp": "203.0.113.5",
+          "workSwitchPortName": "ge0/3"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-36(ODU)",
+          "workSwitchIp": "203.0.113.5",
+          "workSwitchPortName": "ge0/4"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-37(ODU)",
+          "workSwitchIp": "203.0.113.5",
+          "workSwitchPortName": "ge0/5"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-38(ODU)",
+          "workSwitchIp": "203.0.113.5",
+          "workSwitchPortName": "ge0/6"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-39(ODU)",
+          "workSwitchIp": "203.0.113.5",
+          "workSwitchPortName": "ge0/7"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-40(ODU)",
+          "workSwitchIp": "203.0.113.5",
+          "workSwitchPortName": "ge0/8"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-41(ODU)",
+          "workSwitchIp": "203.0.113.6",
+          "workSwitchPortName": "ge0/1"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-42(ODU)",
+          "workSwitchIp": "203.0.113.6",
+          "workSwitchPortName": "ge0/2"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-43(ODU)",
+          "workSwitchIp": "203.0.113.6",
+          "workSwitchPortName": "ge0/3"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-44(ODU)",
+          "workSwitchIp": "203.0.113.6",
+          "workSwitchPortName": "ge0/4"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-45(ODU)",
+          "workSwitchIp": "203.0.113.6",
+          "workSwitchPortName": "ge0/5"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-46(ODU)",
+          "workSwitchIp": "203.0.113.6",
+          "workSwitchPortName": "ge0/6"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-47(ODU)",
+          "workSwitchIp": "203.0.113.6",
+          "workSwitchPortName": "ge0/7"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-48(ODU)",
+          "workSwitchIp": "203.0.113.6",
+          "workSwitchPortName": "ge0/8"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-49(ODU)",
+          "workSwitchIp": "203.0.113.7",
+          "workSwitchPortName": "ge0/1"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-50(ODU)",
+          "workSwitchIp": "203.0.113.7",
+          "workSwitchPortName": "ge0/2"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-51(ODU)",
+          "workSwitchIp": "203.0.113.7",
+          "workSwitchPortName": "ge0/3"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-52(ODU)",
+          "workSwitchIp": "203.0.113.7",
+          "workSwitchPortName": "ge0/4"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-53(ODU)",
+          "workSwitchIp": "203.0.113.7",
+          "workSwitchPortName": "ge0/5"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-54(ODU)",
+          "workSwitchIp": "203.0.113.7",
+          "workSwitchPortName": "ge0/6"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-55(ODU)",
+          "workSwitchIp": "203.0.113.7",
+          "workSwitchPortName": "ge0/7"
+        },
+        {
+          "backupOcsIp": "192.0.2.10",
+          "backupOcsPortName": "3-56(ODU)",
+          "workSwitchIp": "203.0.113.7",
+          "workSwitchPortName": "ge0/8"
+        }
+      ]
+    }
+  ],
+  "workSuperPods": [
+    {
+      "physicalSuperPodId": "work-sn-01",
+      "devices": [
+        {
+          "mgmtIp": "198.51.100.1",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p1"
+        },
+        {
+          "mgmtIp": "198.51.100.2",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p2"
+        },
+        {
+          "mgmtIp": "198.51.100.3",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p3"
+        },
+        {
+          "mgmtIp": "198.51.100.4",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p4"
+        },
+        {
+          "mgmtIp": "198.51.100.5",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p5"
+        },
+        {
+          "mgmtIp": "198.51.100.6",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p6"
+        },
+        {
+          "mgmtIp": "198.51.100.7",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p7"
+        }
+      ]
+    },
+    {
+      "physicalSuperPodId": "work-sn-02",
+      "devices": [
+        {
+          "mgmtIp": "203.0.113.1",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p1"
+        },
+        {
+          "mgmtIp": "203.0.113.2",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p2"
+        },
+        {
+          "mgmtIp": "203.0.113.3",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p3"
+        },
+        {
+          "mgmtIp": "203.0.113.4",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p4"
+        },
+        {
+          "mgmtIp": "203.0.113.5",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p5"
+        },
+        {
+          "mgmtIp": "203.0.113.6",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p6"
+        },
+        {
+          "mgmtIp": "203.0.113.7",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p7"
+        }
+      ]
+    }
+  ]
+}

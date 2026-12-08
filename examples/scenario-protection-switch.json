@@ -1,0 +1,21 @@
+{
+  "name": "protection-pod-switch-work-pod",
+  "case": "同一个保护超节点 backup-sn-01：work-sn-01 → work-sn-02 →（回切）work-sn-01",
+  "note": "拓扑保持不变（同时含两个工作节点的上联）。换绑时物理链路不切换，OCU 先删旧交叉再建新交叉；回切走同一套逻辑。",
+  "steps": [
+    { "step": "topology-first", "interface": "topology", "payload": "topology.json" },
+    { "step": "bind-w1", "interface": "relations", "payload": "relations-w1.json" },
+    { "step": "switch-w2", "interface": "relations", "payload": "relations-w2.json" },
+    { "step": "repeat-w2", "interface": "relations", "payload": "relations-w2.json" },
+    { "step": "switch-back-w1", "interface": "relations", "payload": "relations-w1.json" },
+    { "step": "release", "interface": "relations", "payload": "relations-empty.json" }
+  ],
+  "expect": [
+    { "step": "topology-first", "skipped": "relations-not-seen", "delete": 0, "create": 0, "applied": 0 },
+    { "step": "bind-w1", "delete": 0, "create": 56, "applied": 56, "upPortPrefix": "2-" },
+    { "step": "switch-w2", "delete": 56, "create": 56, "applied": 56, "deleteUpPortPrefix": "2-", "upPortPrefix": "3-" },
+    { "step": "repeat-w2", "delete": 0, "create": 0, "applied": 56 },
+    { "step": "switch-back-w1", "delete": 56, "create": 56, "applied": 56, "deleteUpPortPrefix": "3-", "upPortPrefix": "2-" },
+    { "step": "release", "delete": 56, "create": 0, "applied": 0 }
+  ]
+}

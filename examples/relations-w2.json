@@ -1,0 +1,12 @@
+{
+  "backupRelations": [
+    {
+      "backupServerIP": "192.0.2.21",
+      "physicalSuperPodId": "work-sn-02"
+    },
+    {
+      "backupServerIP": "192.0.2.22",
+      "physicalSuperPodId": "work-sn-02"
+    }
+  ]
+}

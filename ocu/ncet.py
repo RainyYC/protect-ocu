@@ -350,7 +350,7 @@ class NceTGateway:
         self._inventory = inventory
 
     def snapshot(self, ocs_ip: str) -> set[CrossKey]:
-        """当前设备实况（重启对账用）。"""
+        """当前设备实况（下发前后回查用）。"""
         return {
             CrossKey.of(ocs_ip, *pair) for pair in self._inventory.crosses(ocs_ip)
         }
@@ -486,7 +486,11 @@ class NceTGateway:
             present = key in after
             ok = present if action == "CREATE" else not present
             if ok:
-                results[index] = OpResult(ok=True, verified=True)
+                results[index] = OpResult(
+                    ok=True,
+                    verified=True,
+                    preexisting=action == "CREATE" and key in before,
+                )
             else:
                 results[index] = OpResult(
                     ok=False,

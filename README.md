@@ -70,7 +70,7 @@ curl -sS -X POST http://127.0.0.1:8080/api/v1/relations \
 | 模式 | 行为 |
 |---|---|
 | `off`（默认，演示） | **不发起任何 NCE-T 调用**，每条交叉操作只写审计日志 |
-| `on` | 解析 UUID 后调用 `config-oxclinks`，**下发后回查**才算成功；重启先把已存在的期望端口对补进账本 |
+| `on` | 解析 UUID 后调用 `config-oxclinks`，**下发后回查**才算成功 |
 
 ```bash
 export NCET_BASE='https://192.0.2.10:26335'
@@ -91,7 +91,7 @@ NCE-T 适配要点（`network-elements` 已永久下线，不存在兜底分支�
   旧的 `huawei-nce-dcoxc:input` + `CREATE` 会 200 但设备零变化。
 - 响应语义：整批通常返回 1 条聚合结果（`errorCode=0` 整批成功/非 0 整批失败）；失败原因优先 `errorMessage`。
 - 成功判据是 `query-oxclinks` 回查：CREATE 后出现、DELETE 后消失；HTTP 200 与 `errors:null` 不算。
-- 越界变化整批失败；重启用快照给已存在的期望端口对补账。
+- 越界变化整批失败；账本只记本进程成功下发且回查生效的交叉，不采纳设备上既有交叉。
 - 错误码：`30010318` RESTCONF 端口对不可用；`30010323` 插损过大（物理不可用）。
 - 审计 `cross_op` 带 `verified`，失败时带 `errorCode`。
 
@@ -114,7 +114,7 @@ NCE-T 适配要点（`network-elements` 已永久下线，不存在兜底分支�
 ```json
 {"ts":"...","event":"reconcile","batch":3,"trigger":"relations","mode":"log",
  "desiredCrosses":56,"deletePlanned":56,"deleteOk":56,"deleteFailed":0,
- "createPlanned":56,"createOk":56,"createFailed":0,"adopted":0,
+ "createPlanned":56,"createOk":56,"createFailed":0,
  "appliedCrosses":56,"issues":0}
 ```
 
@@ -159,7 +159,7 @@ python3 -m unittest discover -s tests -v
 覆盖：平面/端口索引与自然序、0/1 关系与冲突、每平面 8 对、换绑顺序、重复通知零动作、
 部分失败后的账本、日志字段契约、NCE-T 报文 9 字段与错误归因、HTTP 端到端；
 另含：无网元清单的设备发现、端口三形态/分页、回查黑洞、幂等、越界、30010323、
-多 OCS 隔离、重启补账。
+多 OCS 隔离。
 
 ---
 

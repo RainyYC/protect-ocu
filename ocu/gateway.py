@@ -28,6 +28,7 @@ class OpResult:
     error: str = ""
     verified: bool = False   # 是否经过设备侧回查（log 模式视为已确认）
     error_code: str = ""     # 设备返回的错误码（如 30010323）
+    preexisting: bool = False  # CREATE 前该端口对已在设备上存在（幂等命中，非本进程所建）
 
 
 class Gateway(Protocol):

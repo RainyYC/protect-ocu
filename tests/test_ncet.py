@@ -305,6 +305,12 @@ class NceTAdapterTest(unittest.TestCase):
         self.fake.blackhole = True
         result = self.gateway.apply("CREATE", [make_op()])
         self.assertTrue(result[0].ok, result[0].error)
+        self.assertTrue(result[0].preexisting)
+
+    def test_new_create_is_not_preexisting(self):
+        result = self.gateway.apply("CREATE", [make_op()])
+        self.assertTrue(result[0].ok)
+        self.assertFalse(result[0].preexisting)
 
     def test_delete_is_verified(self):
         self.fake.state[OCS_IP].add(frozenset((PORTS[0], PORTS[1])))

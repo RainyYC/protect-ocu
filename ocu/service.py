@@ -32,6 +32,9 @@ class OcuService:
         self._relations: list = []
         self._relations_seen = False
         self._applied: dict[str, dict[CrossKey, AppliedCross]] = {}
+        # 设备上原本就有、且恰好满足当前期望的端口对（非本进程创建）：
+        # 只用来避免重复下发，永远不进入可删除集合。
+        self._external: dict[str, set[CrossKey]] = {}
         self._batch = 0
 
     # ------------------------------------------------------------------ 输入
@@ -89,8 +92,6 @@ class OcuService:
                     ),
                 )
 
-        adopted = self._adopt_existing(plan)
-
         deletes, creates = self._diff(plan)
         deletes.sort(key=self._sort_key)
         creates.sort(key=self._sort_key)
@@ -112,7 +113,10 @@ class OcuService:
             for op, result in zip(creates, results):
                 self._log_cross_op(op, result)
                 if result.ok:
-                    self._add_applied(op)
+                    if result.preexisting:
+                        self._external.setdefault(op.backup_pod_id, set()).add(op.key)
+                    else:
+                        self._add_applied(op)
                     create_ok += 1
                 else:
                     create_failed += 1
@@ -132,7 +136,6 @@ class OcuService:
             "createPlanned": len(creates),
             "createOk": create_ok,
             "createFailed": create_failed,
-            "adopted": adopted,
             "appliedCrosses": self._applied_count(),
             "issues": plan.issues,
         }
@@ -142,63 +145,6 @@ class OcuService:
             issues=len(plan.issues),
         )
         return summary
-
-    def _adopt_existing(self, plan: Plan) -> int:
-        """重启对账：设备上已存在的期望端口对直接补进账本，避免重复下发。
-
-        只补「期望集合里已有」的端口对；账本不认识的其它交叉一律不碰。
-        """
-        snapshot = getattr(self._gateway, "snapshot", None)
-        if snapshot is None:
-            return 0
-        adopted = 0
-        for pod_id, desired in plan.pods.items():
-            if desired is None or not desired.crosses:
-                continue
-            ocs_ip = next(iter(desired.crosses)).ocs_ip
-            try:
-                present = snapshot(ocs_ip)
-            except Exception as exc:  # noqa: BLE001 - 对账失败不阻断本次收敛
-                self._audit.emit(
-                    "issue",
-                    batch=self._batch,
-                    source="adopt",
-                    message=f"{pod_id} 读取设备交叉失败，跳过补账：{exc}",
-                )
-                continue
-            applied = self._applied.get(pod_id, {})
-            added: dict[CrossKey, AppliedCross] = {}
-            for key, want in desired.crosses.items():
-                if key in applied or key not in present:
-                    continue
-                added[key] = AppliedCross(
-                    key=key,
-                    plane=want.plane,
-                    index=want.index,
-                    count=want.count,
-                    work_pod_id=want.work_pod_id,
-                    down_port=want.down_port,
-                    up_port=want.up_port,
-                )
-            if not added:
-                continue
-            applied.update(added)
-            self._applied[pod_id] = applied
-            adopted += len(added)
-            for key, cross in sorted(added.items(), key=str):
-                self._audit.emit(
-                    "adopt_cross",
-                    batch=self._batch,
-                    ocsIp=ocs_ip,
-                    backupSuperPod=pod_id,
-                    workSuperPod=cross.work_pod_id,
-                    plane=cross.plane,
-                    pair=f"{cross.index}/{cross.count}",
-                    downPort=cross.down_port,
-                    upPort=cross.up_port,
-                    reason="restart-align",
-                )
-        return adopted
 
     def _diff(self, plan: Plan) -> tuple[list[ExecOp], list[ExecOp]]:
         deletes: list[ExecOp] = []
@@ -210,6 +156,16 @@ class OcuService:
             applied = self._applied.get(pod_id, {})
             old_keys = set(applied)
             new_keys = set(desired.crosses)
+
+            # 外部既有交叉不再被期望时，只从「已满足」记录里移除，不生成 DELETE。
+            external = self._external.get(pod_id)
+            if external is not None:
+                remaining = external & new_keys
+                if remaining:
+                    self._external[pod_id] = remaining
+                else:
+                    self._external.pop(pod_id, None)
+            external = self._external.get(pod_id, set())
 
             for key in old_keys - new_keys:
                 cross = applied[key]
@@ -229,7 +185,7 @@ class OcuService:
                 )
 
             old_targets = sorted({item.work_pod_id for item in applied.values()})
-            for key in new_keys - old_keys:
+            for key in new_keys - old_keys - external:
                 want = desired.crosses[key]
                 creates.append(
                     ExecOp(
@@ -354,7 +310,6 @@ class OcuService:
             "createPlanned": 0,
             "createOk": 0,
             "createFailed": 0,
-            "adopted": 0,
             "appliedCrosses": self._applied_count(),
             "issues": [],
         }

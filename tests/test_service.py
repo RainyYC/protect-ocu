@@ -29,6 +29,17 @@ class FakeGateway:
         return results
 
 
+class SnapshotGateway(FakeGateway):
+    """模拟真实网关：设备上已经有期望交叉（重启后）。"""
+
+    def __init__(self, present):
+        super().__init__()
+        self.present = present
+
+    def snapshot(self, ocs_ip):
+        return set(self.present)
+
+
 class ServiceTest(unittest.TestCase):
     def setUp(self):
         self.stream = io.StringIO()
@@ -144,6 +155,33 @@ class ServiceTest(unittest.TestCase):
         self.assertEqual(summary["deletePlanned"], 2)
         self.assertEqual(summary["createPlanned"], 0)
         self.assertEqual(self.service.snapshot()["appliedCrosses"], 56)
+
+    def test_adopts_existing_crosses_after_restart(self):
+        present = set(self.plan_keys("work-sn-01"))
+        gateway = SnapshotGateway(present)
+        service = OcuService(gateway, Audit(stream=io.StringIO()))
+        service.handle_topology(sample_topology())
+        summary = service.handle_relations(sample_relations("work-sn-01"))
+
+        self.assertEqual(summary["adopted"], 56)
+        self.assertEqual(summary["createPlanned"], 0)
+        self.assertEqual(summary["createOk"], 0)
+        self.assertEqual(gateway.calls, [])
+        self.assertEqual(service.snapshot()["appliedCrosses"], 56)
+
+    def test_gateway_exception_is_a_failed_batch_not_a_crash(self):
+        class RaisingGateway:
+            mode = "raise"
+
+            def apply(self, action, ops):
+                raise RuntimeError("boom")
+
+        service = OcuService(RaisingGateway(), Audit(stream=io.StringIO()))
+        service.handle_topology(sample_topology())
+        summary = service.handle_relations(sample_relations("work-sn-01"))
+        self.assertEqual(summary["createFailed"], 56)
+        self.assertEqual(summary["createOk"], 0)
+        self.assertEqual(service.snapshot()["appliedCrosses"], 0)
 
     def test_log_contract(self):
         self.service.handle_topology(sample_topology())

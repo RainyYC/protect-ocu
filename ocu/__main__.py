@@ -30,7 +30,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "--ncet",
         choices=["off", "on"],
         default="off",
-        help="off=不连 NCE-T，交叉增删只写审计日志（演示）",
+        help="off=不连 NCE-T，交叉增删只写审计日志（演示）；on=真实下发并逐条回查",
     )
     parser.add_argument(
         "--ncet-base", default=os.environ.get("NCET_BASE", ""), help="https://{ip}:26335"

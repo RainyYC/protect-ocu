@@ -70,7 +70,7 @@ curl -sS -X POST http://127.0.0.1:8080/api/v1/relations \
 | 模式 | 行为 |
 |---|---|
 | `off`（默认，演示） | **不发起任何 NCE-T 调用**，每条交叉操作只写审计日志 |
-| `on` | 解析 UUID 后调用 `config-oxclinks`，逐条记录结果 |
+| `on` | 解析 UUID 后调用 `config-oxclinks`，**下发后回查**才算成功；重启先把已存在的期望端口对补进账本 |
 
 ```bash
 export NCET_BASE='https://192.0.2.10:26335'
@@ -80,6 +80,14 @@ python3 -m ocu serve --ncet on
 ```
 
 口令只从参数/环境变量读，**不会进日志**。
+
+NCE-T 适配要点（`network-elements` 已永久下线，不存在兜底分支）：
+
+- 设备/UUID 来自 `query-oxclinks` 的端口对象；端口来自 `query-portlinks`（`devUuid:null`，
+  兼容 `portInfoList` / `portLinks[].oxcPort` / 单条 `oxcPort`，按 `isTruncated/marker` 翻页）。
+- 端口对象 9 字段用真实 `devType/devRole/devLogicId`；强制绕过系统代理；自签证书跳过校验。
+- 成功判据是 `query-oxclinks` 回查：CREATE 后出现、DELETE 后消失；HTTP 200 与 `errors:null` 不算。
+- 越界变化整批失败；`30010323` 逐对报「物理不可用」；重启用快照给已存在的期望端口对补账。
 
 ---
 
@@ -100,7 +108,8 @@ python3 -m ocu serve --ncet on
 ```json
 {"ts":"...","event":"reconcile","batch":3,"trigger":"relations","mode":"log",
  "desiredCrosses":56,"deletePlanned":56,"deleteOk":56,"deleteFailed":0,
- "createPlanned":56,"createOk":56,"createFailed":0,"appliedCrosses":56,"issues":0}
+ "createPlanned":56,"createOk":56,"createFailed":0,"adopted":0,
+ "appliedCrosses":56,"issues":0}
 ```
 
 快速核对：
@@ -142,7 +151,9 @@ python3 -m unittest discover -s tests -v
 ```
 
 覆盖：平面/端口索引与自然序、0/1 关系与冲突、每平面 8 对、换绑顺序、重复通知零动作、
-部分失败后的账本、日志字段契约、NCE-T 报文 9 字段与错误归因、HTTP 端到端。
+部分失败后的账本、日志字段契约、NCE-T 报文 9 字段与错误归因、HTTP 端到端；
+另含：无网元清单的设备发现、端口三形态/分页、回查黑洞、幂等、越界、30010323、
+多 OCS 隔离、重启补账。
 
 ---
 
@@ -168,4 +179,6 @@ python3 -m unittest discover -s tests -v
 - applied 账本在内存：**重启即丢**，不做持久化/重试队列/主备（需求明确不做可靠性）；
 - 无鉴权、无限流（内网演示）；
 - 换绑不切换物理链路：新目标的上联已预铺并在拓扑里，旧目标的上联仍在；断开靠删交叉；
-- 端口名按「唯一数据源」直接使用，不做名称映射。
+- 端口名按「唯一数据源」直接使用，不做名称映射；
+- 物理可用配对需要上游给「已连纤验证的端口对」；当前北向只给端口集合，
+  遇到 `30010323` 会逐对失败并上报，不静默跳过、不自行换对。

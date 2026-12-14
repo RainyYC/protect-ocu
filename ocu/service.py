@@ -89,6 +89,8 @@ class OcuService:
                     ),
                 )
 
+        adopted = self._adopt_existing(plan)
+
         deletes, creates = self._diff(plan)
         deletes.sort(key=self._sort_key)
         creates.sort(key=self._sort_key)
@@ -130,6 +132,7 @@ class OcuService:
             "createPlanned": len(creates),
             "createOk": create_ok,
             "createFailed": create_failed,
+            "adopted": adopted,
             "appliedCrosses": self._applied_count(),
             "issues": plan.issues,
         }
@@ -139,6 +142,63 @@ class OcuService:
             issues=len(plan.issues),
         )
         return summary
+
+    def _adopt_existing(self, plan: Plan) -> int:
+        """重启对账：设备上已存在的期望端口对直接补进账本，避免重复下发。
+
+        只补「期望集合里已有」的端口对；账本不认识的其它交叉一律不碰。
+        """
+        snapshot = getattr(self._gateway, "snapshot", None)
+        if snapshot is None:
+            return 0
+        adopted = 0
+        for pod_id, desired in plan.pods.items():
+            if desired is None or not desired.crosses:
+                continue
+            ocs_ip = next(iter(desired.crosses)).ocs_ip
+            try:
+                present = snapshot(ocs_ip)
+            except Exception as exc:  # noqa: BLE001 - 对账失败不阻断本次收敛
+                self._audit.emit(
+                    "issue",
+                    batch=self._batch,
+                    source="adopt",
+                    message=f"{pod_id} 读取设备交叉失败，跳过补账：{exc}",
+                )
+                continue
+            applied = self._applied.get(pod_id, {})
+            added: dict[CrossKey, AppliedCross] = {}
+            for key, want in desired.crosses.items():
+                if key in applied or key not in present:
+                    continue
+                added[key] = AppliedCross(
+                    key=key,
+                    plane=want.plane,
+                    index=want.index,
+                    count=want.count,
+                    work_pod_id=want.work_pod_id,
+                    down_port=want.down_port,
+                    up_port=want.up_port,
+                )
+            if not added:
+                continue
+            applied.update(added)
+            self._applied[pod_id] = applied
+            adopted += len(added)
+            for key, cross in sorted(added.items(), key=str):
+                self._audit.emit(
+                    "adopt_cross",
+                    batch=self._batch,
+                    ocsIp=ocs_ip,
+                    backupSuperPod=pod_id,
+                    workSuperPod=cross.work_pod_id,
+                    plane=cross.plane,
+                    pair=f"{cross.index}/{cross.count}",
+                    downPort=cross.down_port,
+                    upPort=cross.up_port,
+                    reason="restart-align",
+                )
+        return adopted
 
     def _diff(self, plan: Plan) -> tuple[list[ExecOp], list[ExecOp]]:
         deletes: list[ExecOp] = []
@@ -215,7 +275,16 @@ class OcuService:
 
     # ------------------------------------------------------------------ 执行
     def _apply(self, action: str, ops: list[ExecOp]) -> list[OpResult]:
-        results = self._gateway.apply(action, ops)
+        try:
+            results = self._gateway.apply(action, ops)
+        except Exception as exc:  # noqa: BLE001 - 执行通道异常不能污染账本
+            self._audit.emit(
+                "issue",
+                batch=self._batch,
+                source="gateway",
+                message=f"{action} 执行通道异常，按整批失败处理：{exc}",
+            )
+            return [OpResult(ok=False, error=f"执行通道异常：{exc}") for _ in ops]
         if len(results) == len(ops):
             return results
         # 执行器违约时按失败处理，不猜成功
@@ -282,6 +351,7 @@ class OcuService:
             "createPlanned": 0,
             "createOk": 0,
             "createFailed": 0,
+            "adopted": 0,
             "appliedCrosses": self._applied_count(),
             "issues": [],
         }

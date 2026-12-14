@@ -23,8 +23,8 @@
 | 接口一 | 全量逻辑拓扑：`backupSuperPods[]`、`workSuperPods[]`，含设备、设备间链路、跨超节点链路、设备内交叉 | **保证先到**；每次重调度/回切重发 |
 | 接口二 | 全量保护关系：`backupRelations[]` = `backupServerIP → physicalSuperPodId` | 接口一之后到达；每次重调度/回切重发 |
 
-**唯一数据源**：拓扑接口。OCU 不查 NCE-T 的网元/端口/交叉清单来推导状态；
-NCE-T 只在「真实下发」模式下用于**报文所需的 UUID 解析**，不参与决策。
+**唯一数据源**：拓扑接口。期望集合只由拓扑 + 关系推导；NCE-T 的交叉/端口查询
+只用于**拼装报文、下发后回查与重启补账**，不作为期望状态来源。
 
 ### 1.2 输出
 
@@ -149,12 +149,13 @@ create = desired − applied
 同一 OCS 端口同时只能有一条交叉；换绑时下行端口要被复用，
 所以 **必须先执行完全部 DELETE，再执行 CREATE**。不允许按 B 交错。
 
-### 4.3 部分失败
+### 4.3 部分失败与成功判据
 
-NCE-T 批量下发允许部分失败：**所有操作都会被尝试一次，逐条返回结果**。因此：
+NCE-T 批量下发允许部分失败，而且 **HTTP 200 不携带成功语义**。因此：
 
-- 按返回结果逐条更新 `applied`：成功的删/建才改状态；
-- 失败的保留原状：失败的 DELETE 仍在 `applied`（下次还会删），失败的 CREATE 不在 `applied`（下次还会建）；
+- 下发前后各取一次 `query-oxclinks` 快照，按端口对逐条判断（见 §8）；
+- 回查生效才算成功：成功的删/建才更新 `applied`，未生效的保留原状，下次全量再算；
+- 回查发现非本批端口对发生变化 → 判定越界，整批失败、告警、不改账本；
 - 汇总里给出 `deleteOk/deleteFailed/createOk/createFailed`，失败逐条带 `error`。
 
 ### 4.4 幂等
@@ -170,11 +171,12 @@ NCE-T 批量下发允许部分失败：**所有操作都会被尝试一次，逐
 |---|---|---|
 | 设备、平面、上下联端口、工作节点归属 | 拓扑接口（唯一数据源） | 计算期望集合 |
 | 当前生效的交叉 | `applied`（OCU 自己的下发账本） | 算差集、精确删除 |
-| 端口 UUID / 设备 UUID | NCE-T 网元与端口清单（仅 real 模式） | 拼下发报文，不参与决策 |
+| 端口 UUID / 设备 UUID | NCE-T `query-oxclinks` + `query-portlinks`（仅 real 模式） | 拼下发报文、下发后回查、重启补账 |
 
 > 为什么当前交叉不用拓扑里的 `intraDeviceLinks`：它是**逻辑拓扑**（下发方的视角），
 > 不保证等于 OCS 实况；而「只删自己建过的」要求精确到具体端口对，账本最可靠。
-> 同理，real 模式也不拿 `query-oxclinks` 反推状态，避免引入第二个事实源。
+> real 模式只用 `query-oxclinks` 做「下发是否生效」的判据与重启补账，
+> 不拿它反推期望集合，避免引入第二个事实源。
 
 ---
 
@@ -187,7 +189,7 @@ NCE-T 批量下发允许部分失败：**所有操作都会被尝试一次，逐
 | 模式 | 行为 |
 |---|---|
 | `off`（演示） | **不发起任何 NCE-T 交互**；每条增删交叉按固定字段打印到审计日志，供上级审查 |
-| `on` | 解析 UUID 后调用 `config-oxclinks`；返回结果逐条落日志 |
+| `on` | 解析 UUID 后调用 `config-oxclinks`，**逐条回查**后才算成功；重启先把设备上已存在的期望端口对补进账本 |
 
 两种模式**共用同一套决策与日志**，唯一差别是执行器；`mode` 字段标明。
 
@@ -210,7 +212,8 @@ JSONL，一行一个事件；同时写 stdout 与 `--audit-log` 文件。
 ```json
 {"ts":"...","event":"reconcile","batch":3,"trigger":"relations","mode":"log",
  "desiredCrosses":56,"deletePlanned":56,"deleteOk":56,"deleteFailed":0,
- "createPlanned":56,"createOk":56,"createFailed":0,"appliedCrosses":56,"issues":0}
+ "createPlanned":56,"createOk":56,"createFailed":0,"adopted":0,
+ "appliedCrosses":56,"issues":0}
 ```
 
 审查要点因此可以直接对：**哪些端口对、属于哪个 B/W/平面、第几条、为什么、成功与否**。
@@ -240,13 +243,26 @@ OCU 自己对外提供（路径为本实现约定，报文体严格按北向文�
 
 ## 8. NCE-T 适配（real 模式）
 
-- 网元：`GET .../network-elements`，按 `ipv4-address` 找到 OCS 的 `uuid/name`；
-- 端口：`POST .../query-portlinks`（分页：`isTruncated/marker`），按 `(devUuid, portName)` 取 `portUuid`；
-- 下发：`POST .../config-oxclinks`，`action=CREATE|DELETE`，端口对象 9 字段齐全；
-- 结果：`errors.error[]` 按**操作顺序**逐条对应 `errorCode=="0"` 为成功，否则取 `errorDesc`；
-  条数不足时，缺失的按失败处理（不猜成功）。
+> 前提：`network-elements` 已永久下线，**不存在兜底分支**；设备与端口标识只从下面两个查询接口来。
 
-**已知假设**：返回数组与请求中 `oxcLinks` 顺序一一对应（文档未写死，代码集中在一处便于按实测调整）。
+- **设备标识**：`POST .../query-oxclinks`。`objList[].oxcLinks[].aOxcPort/zOxcPort`
+  自带 `devUuid/devIpv4/devName/devType/devLogicId`；一个 NCE-T 可能纳管多台 OXC，按 IP 精确匹配。
+  交叉为空的环境（裸设备）再用 `query-portlinks` 的端口对象补设备标识。
+- **端口**：`POST .../query-portlinks`，`input.devUuid` 必须为 `null`，本地按 IP 过滤。
+  实测形态是 `objList[].portLinks[].oxcPort`，兼容 `portInfoList` 与单条 `oxcPort`；
+  按 `isTruncated/marker` 翻页。端口名逐字符取自设备（真实形如
+  `Shelf0-1-P1OM256-101(R101/T101)`），不用演示命名。
+- **传输**：`ProxyHandler({})` 强制绕过系统/内网代理；自签证书 `CERT_NONE`；Basic 认证。
+- **下发**：`POST .../config-oxclinks`。端口对象 9 字段全部用清单真实值
+  （实测 `devType=OptiXtrans DX808`、`devRole=OXC`、`devLogicId=NE=…`），不硬编码。
+- **成功判据**：下发前后各取一次 `query-oxclinks` 快照，逐对判断——
+  CREATE 后端口对必须出现，DELETE 后必须消失；HTTP 200 / `errors:null` 不算成功。
+  下发前后若出现非本批端口对的变化，判定越界，整批失败并告警。
+- **幂等**：CREATE 已存在、DELETE 不存在，按成功处理（以回查为准）。
+- **物理不可用**：`errorCode=30010323`（插损过大）逐对失败并上报。配对需要上游给
+  「已连纤验证的端口对」；当前北向只给两个端口集合，遇到 30010323 会显式暴露，不静默跳过。
+- **重启对账**：启动后首次收敛前取设备快照，把「期望集合中已存在」的端口对补进 `applied`，
+  不重复下发；账本不认识的其它交叉一律不删。
 
 ---
 
@@ -262,6 +278,8 @@ OCU 自己对外提供（路径为本实现约定，报文体严格按北向文�
 | 端口对两端相同 | 跳过该对，告警 |
 | 某平面只有单侧链路 | 跳过该平面，告警 |
 | 拓扑里 B 消失但 applied 里还有 | 告警；无法定位 OCS，不动（本期不做可靠性） |
+| 端口对报 `30010323`（插损过大） | 该对失败并上报，要求上游给可用备选端口对；不跳过、不自行换对 |
+| 下发前后出现非本批端口对变化 | 越界，整批失败并告警，不改账本 |
 
 ---
 
@@ -269,7 +287,9 @@ OCU 自己对外提供（路径为本实现约定，报文体严格按北向文�
 
 - 单元测试（`python3 -m unittest discover -s tests`）：
   配对与自然序、0/1 关系、换绑（删 56 → 建 56 的顺序）、重复通知零动作、
-  部分失败后账本一致、只在同平面配对、NCE-T 报文 9 字段与错误归因、HTTP 端到端。
+  部分失败后账本一致、只在同平面配对、NCE-T 报文 9 字段与错误归因、HTTP 端到端；
+  另覆盖：无网元清单的设备发现、端口三形态/分页、回查黑洞判失败、幂等、越界、
+  30010323、多 OCS 隔离、重启补账。
 - 一键演示（`python3 -m ocu demo`）：回放 `examples/scenario-protection-switch.json`
   （拓扑 → 绑 W1 建 56 → 换 W2 删 56/建 56 → 重发零动作 → 回切 W1 删 56/建 56 → 释放删 56）。
 - 换绑用例（`tests/test_scenario.py`）：同一份场景 JSON 驱动，断言先删后建、下行端口复用、
@@ -287,6 +307,8 @@ OCU 自己对外提供（路径为本实现约定，报文体严格按北向文�
 5. 接口一每次都是全量且先于接口二；数据可信，不做防御性重试。
 6. 同一保护超节点只有 1 台 OCS。
 7. 演示场景不做鉴权；生产接入需另加。
+8. 契约上不存在 `network-elements`；设备/端口标识全部来自 `query-oxclinks` / `query-portlinks`。
+9. 物理可用配对应由上游给「已验证端口对」；当前实现遇到 `30010323` 逐对失败并上报。
 
 ---
 

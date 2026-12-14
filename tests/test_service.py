@@ -183,6 +183,37 @@ class ServiceTest(unittest.TestCase):
         self.assertEqual(summary["createOk"], 0)
         self.assertEqual(service.snapshot()["appliedCrosses"], 0)
 
+    def test_log_has_verified_and_error_code(self):
+        class FailingGateway:
+            mode = "fake"
+
+            def apply(self, action, ops):
+                return [
+                    OpResult(
+                        ok=False,
+                        error="errorCode=30010323（插损过大）",
+                        verified=False,
+                        error_code="30010323",
+                    )
+                    for _ in ops
+                ]
+
+        stream = io.StringIO()
+        service = OcuService(FailingGateway(), Audit(stream=stream))
+        service.handle_topology(sample_topology())
+        service.handle_relations(sample_relations("work-sn-01"))
+        records = [
+            json.loads(line)
+            for line in stream.getvalue().splitlines()
+            if '"cross_op"' in line
+        ]
+        self.assertTrue(records)
+        record = records[0]
+        self.assertIn("verified", record)
+        self.assertFalse(record["verified"])
+        self.assertEqual(record["errorCode"], "30010323")
+        self.assertEqual(record["status"], "failed")
+
     def test_log_contract(self):
         self.service.handle_topology(sample_topology())
         self.bind("work-sn-01")

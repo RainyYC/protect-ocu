@@ -81,13 +81,19 @@ python3 -m ocu serve --ncet on
 
 口令只从参数/环境变量读，**不会进日志**。
 
-NCE-T 适配要点（`network-elements` 已永久下线，不存在兜底分支）：
+NCE-T 适配要点（`network-elements` 已永久下线，不存在兜底分支，也没有开关）：
 
 - 设备/UUID 来自 `query-oxclinks` 的端口对象；端口来自 `query-portlinks`（`devUuid:null`，
-  兼容 `portInfoList` / `portLinks[].oxcPort` / 单条 `oxcPort`，按 `isTruncated/marker` 翻页）。
+  兼容 `portInfoList` / `portLinks[].oxcPort` / 单条 `oxcPort`，按 `isTruncated/marker` 翻页，
+  解析出 0 个端口直接报错）。
 - 端口对象 9 字段用真实 `devType/devRole/devLogicId`；强制绕过系统代理；自签证书跳过校验。
+- 下发报文外形：`{"huawei-nce-dcoxc:oxclink":[{"devUuid":"…","oxcLinks":[{"aOxcPort":{…},"zOxcPort":{…},"direction":"DUAL_FIBER_BIDIRECTIONAL"}]}],"action":"ADD"|"DELETE"}`。
+  旧的 `huawei-nce-dcoxc:input` + `CREATE` 会 200 但设备零变化。
+- 响应语义：整批通常返回 1 条聚合结果（`errorCode=0` 整批成功/非 0 整批失败）；失败原因优先 `errorMessage`。
 - 成功判据是 `query-oxclinks` 回查：CREATE 后出现、DELETE 后消失；HTTP 200 与 `errors:null` 不算。
-- 越界变化整批失败；`30010323` 逐对报「物理不可用」；重启用快照给已存在的期望端口对补账。
+- 越界变化整批失败；重启用快照给已存在的期望端口对补账。
+- 错误码：`30010318` RESTCONF 端口对不可用；`30010323` 插损过大（物理不可用）。
+- 审计 `cross_op` 带 `verified`，失败时带 `errorCode`。
 
 ---
 

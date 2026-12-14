@@ -42,7 +42,10 @@ class FakeNceT:
         self.port_shape = "portLinks"
         self.blackhole = False
         self.error_codes = {}
-        self.error_shape = "long"
+        self.error_messages = {}
+        # "none"=errors:null；"aggregate"=整批一条聚合结果；
+        # "per_op"=逐条；"short"=只回一条（模拟条数不足）
+        self.response_style = "none"
         self.fail_ips = set()
         self.tamper_remove = set()
         self.requests = []
@@ -143,10 +146,15 @@ class FakeNceT:
         }
 
     def _config(self, body):
-        payload = body["huawei-nce-dcoxc:input"]
-        action = payload["action"]
-        links = payload["deviceLinks"][0]["oxcLinks"]
-        dev_uuid = payload["deviceLinks"][0]["devUuid"]
+        # 真实报文外形：huawei-nce-dcoxc:oxclink + action=ADD/DELETE
+        if "huawei-nce-dcoxc:input" in body:
+            return {"errors": None}  # 旧外形：静默失效
+        if body.get("action") not in ("ADD", "DELETE"):
+            return {"errors": None}
+        payload = body["huawei-nce-dcoxc:oxclink"][0]
+        action = "CREATE" if body["action"] == "ADD" else "DELETE"
+        links = payload["oxcLinks"]
+        dev_uuid = payload["devUuid"]
         ip = self.uuid_to_ip[dev_uuid]
         if ip in self.fail_ips:
             raise NceTError(f"simulated failure for {ip}")
@@ -157,22 +165,46 @@ class FakeNceT:
             self.state[ip].discard(pair)
 
         errors = []
+        first_bad = None
         for link in links:
             a = link["aOxcPort"]["portName"]
             b = link["zOxcPort"]["portName"]
             pair = frozenset((a, b))
             code, desc = self.error_codes.get((ip, pair), ("0", ""))
-            errors.append({"errorInfo": {"errorCode": code, "errorDesc": desc}})
+            message = self.error_messages.get(code, "")
+            errors.append(
+                {
+                    "errorInfo": {"errorCode": code, "errorDesc": desc},
+                    "errorMessage": message,
+                }
+            )
             if code == "0":
                 if action == "CREATE":
                     self.state[ip].add(pair)
                 else:
                     self.state[ip].discard(pair)
+            elif first_bad is None:
+                first_bad = code
 
-        if self.error_codes:
-            if self.error_shape == "short":
-                errors = errors[:1]
+        if self.response_style == "aggregate":
+            if first_bad is not None:
+                return {
+                    "errors": {
+                        "error": [
+                            {
+                                "errorInfo": {"errorCode": first_bad, "errorDesc": ""},
+                                "errorMessage": self.error_messages.get(
+                                    first_bad, "设备忙"
+                                ),
+                            }
+                        ]
+                    }
+                }
+            return {"errors": {"error": [{"errorInfo": {"errorCode": "0"}}]}}
+        if self.response_style == "per_op":
             return {"errors": {"error": errors}}
+        if self.response_style == "short":
+            return {"errors": {"error": errors[:1]}}
         return {"errors": None}
 
 
@@ -295,7 +327,8 @@ class NceTAdapterTest(unittest.TestCase):
         self.assertFalse(result[0].ok)
         self.assertIn("越界变更", result[0].error)
 
-    def test_30010323_is_reported_per_pair(self):
+    def test_30010323_is_reported_per_pair_when_response_is_per_op(self):
+        self.fake.response_style = "per_op"
         self.fake.error_codes[(OCS_IP, frozenset((PORTS[0], PORTS[1])))] = (
             "30010323",
             "插损过大",
@@ -305,12 +338,40 @@ class NceTAdapterTest(unittest.TestCase):
             [make_op(a=PORTS[0], b=PORTS[1]), make_op(a=PORTS[2], b=PORTS[3])],
         )
         self.assertFalse(result[0].ok)
+        self.assertEqual(result[0].error_code, "30010323")
         self.assertIn("30010323", result[0].error)
-        self.assertIn("物理不可用", result[0].error)
         self.assertTrue(result[1].ok, result[1].error)
 
+    def test_aggregate_success_applies_to_whole_batch(self):
+        self.fake.response_style = "aggregate"
+        result = self.gateway.apply(
+            "CREATE",
+            [make_op(a=PORTS[0], b=PORTS[1]), make_op(a=PORTS[2], b=PORTS[3])],
+        )
+        self.assertTrue(all(r.ok for r in result), [r.error for r in result])
+        self.assertTrue(all(r.verified for r in result))
+        self.assertIn(frozenset((PORTS[0], PORTS[1])), self.fake.state[OCS_IP])
+        self.assertIn(frozenset((PORTS[2], PORTS[3])), self.fake.state[OCS_IP])
+
+    def test_aggregate_failure_fails_whole_batch_with_error_message(self):
+        self.fake.response_style = "aggregate"
+        self.fake.error_codes[(OCS_IP, frozenset((PORTS[0], PORTS[1])))] = (
+            "30010323",
+            "",
+        )
+        self.fake.error_messages["30010323"] = "设备忙"
+        result = self.gateway.apply(
+            "CREATE",
+            [make_op(a=PORTS[0], b=PORTS[1]), make_op(a=PORTS[2], b=PORTS[3])],
+        )
+        self.assertFalse(result[0].ok)
+        self.assertFalse(result[1].ok)
+        self.assertEqual(result[0].error_code, "30010323")
+        self.assertIn("设备忙", result[0].error)
+        self.assertIn("插损过大", result[0].error)
+
     def test_short_error_list_fails_all(self):
-        self.fake.error_shape = "short"
+        self.fake.response_style = "short"
         self.fake.error_codes[(OCS_IP, frozenset((PORTS[0], PORTS[1])))] = (
             "30010323",
             "插损过大",
@@ -322,6 +383,33 @@ class NceTAdapterTest(unittest.TestCase):
         self.assertFalse(result[0].ok)
         self.assertFalse(result[1].ok)
         self.assertIn("30010323", result[1].error)
+
+    def test_body_shape_action_and_direction(self):
+        self.gateway.apply("CREATE", [make_op()])
+        body = [b for p, b in self.fake.requests if p == CONFIG_PATH][0]
+        self.assertEqual(body["action"], "ADD")
+        self.assertEqual(
+            body["huawei-nce-dcoxc:oxclink"][0]["devUuid"], OCS_UUID
+        )
+        link = body["huawei-nce-dcoxc:oxclink"][0]["oxcLinks"][0]
+        self.assertEqual(link["direction"], "DUAL_FIBER_BIDIRECTIONAL")
+        self.assertEqual(link["aOxcPort"]["portName"], PORTS[0])
+        self.gateway.apply("DELETE", [make_op("DELETE")])
+        body2 = [b for p, b in self.fake.requests if p == CONFIG_PATH][-1]
+        self.assertEqual(body2["action"], "DELETE")
+
+    def test_empty_portlist_raises(self):
+        self.fake.ports = {OCS_IP: []}
+        self.fake.state = {OCS_IP: set()}
+        inventory = Inventory(NceTClient("https://ncet", "u", "p", transport=self.fake))
+        with self.assertRaises(NceTError):
+            inventory.ports()
+
+    def test_error_code_dictionary(self):
+        from ocu.ncet import format_error
+
+        self.assertIn("RESTCONF", format_error("30010318", ""))
+        self.assertIn("插损过大", format_error("30010323", ""))
 
     def test_one_ocs_failure_does_not_stop_the_other(self):
         self.fake.state[OCS2_IP] = set()

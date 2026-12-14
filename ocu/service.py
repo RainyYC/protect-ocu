@@ -302,6 +302,7 @@ class OcuService:
             "mode": self._gateway.mode,
             "action": op.action,
             "status": "ok" if result.ok else "failed",
+            "verified": result.verified,
             "ocsIp": op.key.ocs_ip,
             "backupSuperPod": op.backup_pod_id,
             "workSuperPod": op.work_pod_id,
@@ -313,6 +314,8 @@ class OcuService:
         }
         if not result.ok:
             fields["error"] = result.error
+            if result.error_code:
+                fields["errorCode"] = result.error_code
         self._audit.emit("cross_op", **fields)
 
     def _drop_applied(self, op: ExecOp) -> None:

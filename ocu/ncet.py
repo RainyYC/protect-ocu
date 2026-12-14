@@ -29,6 +29,23 @@ CONFIG_PATH = "/restconf/v1/data/huawei-nce-dcoxc:config-oxclinks"
 
 PAGE_LIMIT = 1000
 
+# 实测错误码字典（来自 NCE-T 真机）
+ERROR_CODES = {
+    "30010318": "RESTCONF 侧端口对不可用（重试无效）",
+    "30010323": "GUI 预检：插损过大（物理光路不可用）",
+}
+
+
+def format_error(code: str, desc: str) -> str:
+    """统一错误文案；errorDesc 常为空，用字典补语义。"""
+    text = f"errorCode={code}".strip()
+    if desc:
+        text += f" {desc}"
+    meaning = ERROR_CODES.get(code)
+    if meaning:
+        text += f"（{meaning}）"
+    return text
+
 
 class NceTError(RuntimeError):
     """NCE-T 接口不通、报文非法或下发未生效。"""
@@ -188,7 +205,12 @@ class Inventory:
     # ------------------------------------------------------------------ 端口
     def ports(self) -> list[PortInfo]:
         if self._ports is None:
-            self._ports = list(self._iter_ports())
+            parsed = list(self._iter_ports())
+            if not parsed:
+                raise NceTError(
+                    "query-portlinks 解析出 0 个端口（检查 portLinks/portInfoList 结构与翻页）"
+                )
+            self._ports = parsed
         return self._ports
 
     def port(self, ocs_ip: str, port_name: str) -> PortInfo | None:
@@ -306,13 +328,13 @@ def _extract_errors(data: Any) -> list[tuple[str, str]]:
     for item in raw:
         info = item.get("errorInfo") if isinstance(item, dict) else None
         if isinstance(info, dict):
-            results.append(
-                (str(info.get("errorCode", "")), str(info.get("errorDesc", "")))
-            )
+            message = str(item.get("errorMessage", "") or "")
+            desc = str(info.get("errorDesc", "") or "") or message
+            results.append((str(info.get("errorCode", "")), desc))
         elif isinstance(item, dict):
-            results.append(
-                (str(item.get("errorCode", "")), str(item.get("errorDesc", "")))
-            )
+            message = str(item.get("errorMessage", "") or "")
+            desc = str(item.get("errorDesc", "") or "") or message
+            results.append((str(item.get("errorCode", "")), desc))
         else:
             results.append(("", ""))
     return results
@@ -386,7 +408,11 @@ class NceTGateway:
                 continue
             assert port_a is not None and port_b is not None
             links.append(
-                {"aOxcPort": port_a.as_object(), "zOxcPort": port_b.as_object()}
+                {
+                    "aOxcPort": port_a.as_object(),
+                    "zOxcPort": port_b.as_object(),
+                    "direction": "DUAL_FIBER_BIDIRECTIONAL",
+                }
             )
             pending.append(index)
 
@@ -396,22 +422,39 @@ class NceTGateway:
         # 回查基线：没有它就无法把「HTTP 200」与「真的生效」区分开。
         before = set(self.snapshot(ocs_ip))
         body = {
-            "huawei-nce-dcoxc:input": {
-                "action": action,
-                "deviceLinks": [{"devUuid": device.dev_uuid, "oxcLinks": links}],
-            }
+            "huawei-nce-dcoxc:oxclink": [
+                {"devUuid": device.dev_uuid, "oxcLinks": links}
+            ],
+            "action": "ADD" if action.upper() == "CREATE" else "DELETE",
         }
         response = self._client.post(CONFIG_PATH, body)
         errors = _extract_errors(response)
         after = set(self.snapshot(ocs_ip))
 
-        bad = [(code, desc) for code, desc in errors if code and code != "0"]
-        if bad and len(errors) != len(pending):
-            # 返回条数与下发条数对不上时，不能猜哪条对应哪个端口对。
-            detail = f"errorCode={bad[0][0]} {bad[0][1]}".strip()
-            for index in pending:
-                results[index] = OpResult(ok=False, error=detail)
-            return
+        # 响应语义（实测）：整批只返回 1 条聚合结果——errorCode=0 整批成功，
+        # 非 0 整批失败；只有当返回条数与下发条数相等时才按位置逐条映射。
+        per_op: list[tuple[str, str]] = [("", "") for _ in pending]
+        if len(errors) == 1:
+            code, desc = errors[0]
+            if code and code != "0":
+                detail = format_error(code, desc)
+                for index in pending:
+                    results[index] = OpResult(
+                        ok=False, error=detail, error_code=code
+                    )
+                return
+            # code == "0" 聚合成功：下面仍用快照逐对确认是否真生效
+        elif errors:
+            bad = [(code, desc) for code, desc in errors if code and code != "0"]
+            if bad and len(errors) != len(pending):
+                detail = format_error(bad[0][0], bad[0][1])
+                for index in pending:
+                    results[index] = OpResult(
+                        ok=False, error=detail, error_code=bad[0][0]
+                    )
+                return
+            if len(errors) == len(pending):
+                per_op = list(errors)
 
         planned = {
             CrossKey.of(ocs_ip, ops[index].key.port_a, ops[index].key.port_b)
@@ -427,31 +470,27 @@ class NceTGateway:
                 results[index] = OpResult(
                     ok=False,
                     error=f"越界变更（非本批端口对）：{sample}，已停止并保留账本",
+                    verified=True,
                 )
             return
 
         for position, index in enumerate(pending):
             op = ops[index]
             key = CrossKey.of(ocs_ip, op.key.port_a, op.key.port_b)
-            if position < len(errors):
-                code, desc = errors[position]
-                if code and code != "0":
-                    hint = (
-                        "（插损过大，端口对物理不可用）"
-                        if code == "30010323"
-                        else ""
-                    )
-                    results[index] = OpResult(
-                        ok=False, error=(f"errorCode={code} {desc}".strip() + hint)
-                    )
-                    continue
+            code, desc = per_op[position]
+            if code and code != "0":
+                results[index] = OpResult(
+                    ok=False, error=format_error(code, desc), error_code=code
+                )
+                continue
             present = key in after
             ok = present if action == "CREATE" else not present
             if ok:
-                results[index] = OpResult(ok=True)
+                results[index] = OpResult(ok=True, verified=True)
             else:
                 results[index] = OpResult(
                     ok=False,
+                    verified=True,
                     error=(
                         "下发后回查未生效（HTTP 200 / errors:null 不代表成功；"
                         f"设备上该端口对仍{'不存在' if action == 'CREATE' else '存在'}）"

@@ -1,26 +1,27 @@
-"""OCU 协调器：维护 applied 账本，按「先删后建」收敛到期望集合。"""
+"""OCU 协调器：无账本、无持久化。
+
+每次收敛的流程：
+1. 从拓扑 + 全量关系计算期望集合（多 OXC、按平面匹配）；
+2. 对每台有保护相关端口的 OXC 读取当前交叉快照（Gateway.snapshot）；
+3. 全局删除范围 = 现有交叉中「任一端落在保护超节点相关端口上、且不在全局
+   期望中」的交叉；与保护超节点无关端口的交叉永远不碰；
+4. 新建 = 期望中设备上还没有的交叉；先发完 DELETE 再发 CREATE；
+5. 任何快照读取/增删失败，或计划被阻断（plan.blocked 非空）都汇总为
+   ok=false（errors/blocked/failedOps），供北向接口按失败上报。
+
+计划被跳过（数据冲突/缺失/算不出交叉）的保护超节点或平面：其相关端口记为冻结，
+不参与删除，避免误删。
+"""
 
 from __future__ import annotations
 
 import threading
-from dataclasses import dataclass
 from typing import Any
 
 from .audit import Audit
 from .gateway import ExecOp, Gateway, OpResult
 from .model import CrossKey, Topology, natural_key, parse_relations
-from .planner import Plan, build_plan
-
-
-@dataclass(frozen=True, slots=True)
-class AppliedCross:
-    key: CrossKey
-    plane: str
-    index: int
-    count: int
-    work_pod_id: str
-    down_port: str
-    up_port: str
+from .planner import DesiredCross, Plan, build_plan
 
 
 class OcuService:
@@ -31,11 +32,8 @@ class OcuService:
         self._topology: Topology | None = None
         self._relations: list = []
         self._relations_seen = False
-        self._applied: dict[str, dict[CrossKey, AppliedCross]] = {}
-        # 设备上原本就有、且恰好满足当前期望的端口对（非本进程创建）：
-        # 只用来避免重复下发，永远不进入可删除集合。
-        self._external: dict[str, set[CrossKey]] = {}
         self._batch = 0
+        self._last_summary: dict[str, Any] | None = None
 
     # ------------------------------------------------------------------ 输入
     def handle_topology(self, payload: Any) -> dict:
@@ -74,38 +72,95 @@ class OcuService:
     # ------------------------------------------------------------------ 收敛
     def _reconcile(self, trigger: str) -> dict:
         assert self._topology is not None
-        plan = build_plan(self._topology, self._relations)
+        topology = self._topology
+        plan = build_plan(topology, self._relations)
         for issue in plan.issues:
             self._audit.emit(
                 "issue", batch=self._batch, source="planner", message=issue
             )
 
-        for pod_id in sorted(self._applied):
-            if pod_id not in self._topology.backup_pods:
+        desired: dict[CrossKey, DesiredCross] = {}
+        desired_pod: dict[CrossKey, str] = {}
+        for pod_id in sorted(plan.pods):
+            desired_pod_plan = plan.pods[pod_id]
+            if desired_pod_plan is None:
+                continue
+            for key, cross in desired_pod_plan.crosses.items():
+                desired[key] = cross
+                desired_pod[key] = pod_id
+        desired_by_ocs: dict[str, list[tuple[str, DesiredCross]]] = {}
+        for key, cross in desired.items():
+            desired_by_ocs.setdefault(key.ocs_ip, []).append((desired_pod[key], cross))
+        for items in desired_by_ocs.values():
+            items.sort(
+                key=lambda item: (
+                    natural_key(item[1].down_port),
+                    natural_key(item[1].up_port),
+                )
+            )
+
+        snapshot_errors: list[str] = []
+        deletes: list[ExecOp] = []
+        creates: list[ExecOp] = []
+        current_related = 0
+
+        for ocs_ip in sorted(plan.protection_ports, key=natural_key):
+            try:
+                current = set(self._gateway.snapshot(ocs_ip))
+            except Exception as exc:  # noqa: BLE001 - 单台查询失败不能拖垮其它 OXC
+                message = f"读取 OXC {ocs_ip} 现有交叉失败：{exc}"
+                snapshot_errors.append(message)
                 self._audit.emit(
-                    "issue",
-                    batch=self._batch,
-                    source="state",
-                    message=(
-                        f"applied 中的保护超节点 {pod_id} 已不在当前拓扑中，"
-                        "无法定位 OCS，保留其交叉不处理"
-                    ),
+                    "issue", batch=self._batch, source="gateway", message=message
+                )
+                continue
+
+            scope = plan.protection_ports.get(ocs_ip, set())
+            frozen = plan.frozen_ports.get(ocs_ip, set())
+            managed = {
+                key
+                for key in current
+                if (key.port_a in scope or key.port_b in scope)
+                and not (key.port_a in frozen or key.port_b in frozen)
+            }
+            current_related += len(managed)
+
+            wanted_here = desired_by_ocs.get(ocs_ip, [])
+            wanted_keys = {cross.key for _, cross in wanted_here}
+            for key in sorted(managed - wanted_keys, key=self._key_sort):
+                deletes.append(self._delete_op(key, plan))
+            for pod_id, want in wanted_here:
+                if want.key in current:
+                    continue
+                creates.append(
+                    ExecOp(
+                        action="CREATE",
+                        key=want.key,
+                        plane=want.plane,
+                        index=want.index,
+                        count=want.count,
+                        backup_pod_id=pod_id,
+                        work_pod_id=want.work_pod_id,
+                        reason="missing-in-device",
+                        down_port=want.down_port,
+                        up_port=want.up_port,
+                    )
                 )
 
-        deletes, creates = self._diff(plan)
         deletes.sort(key=self._sort_key)
         creates.sort(key=self._sort_key)
 
         delete_ok = delete_failed = 0
+        failed_ops: list[dict[str, Any]] = []
         if deletes:
             results = self._apply("DELETE", deletes)
             for op, result in zip(deletes, results):
                 self._log_cross_op(op, result)
                 if result.ok:
-                    self._drop_applied(op)
                     delete_ok += 1
                 else:
                     delete_failed += 1
+                    failed_ops.append(self._failed_op_record(op, result))
 
         create_ok = create_failed = 0
         if creates:
@@ -113,127 +168,169 @@ class OcuService:
             for op, result in zip(creates, results):
                 self._log_cross_op(op, result)
                 if result.ok:
-                    if result.preexisting:
-                        self._external.setdefault(op.backup_pod_id, set()).add(op.key)
-                    else:
-                        self._add_applied(op)
                     create_ok += 1
                 else:
                     create_failed += 1
+                    failed_ops.append(self._failed_op_record(op, result))
 
-        summary = {
+        ok = (
+            not snapshot_errors
+            and delete_failed == 0
+            and create_failed == 0
+            and not plan.blocked
+        )
+        summary: dict[str, Any] = {
             "batch": self._batch,
             "trigger": trigger,
             "mode": self._gateway.mode,
-            "desiredCrosses": sum(
-                len(desired.crosses)
-                for desired in plan.pods.values()
-                if desired is not None
-            ),
+            "ok": ok,
+            "desiredCrosses": len(desired),
+            "currentRelated": current_related,
             "deletePlanned": len(deletes),
             "deleteOk": delete_ok,
             "deleteFailed": delete_failed,
             "createPlanned": len(creates),
             "createOk": create_ok,
             "createFailed": create_failed,
-            "appliedCrosses": self._applied_count(),
+            "failedOps": failed_ops,
+            "errors": snapshot_errors,
+            "blocked": list(plan.blocked),
             "issues": plan.issues,
         }
+        if not ok:
+            parts = list(snapshot_errors)
+            if failed_ops:
+                parts.append(f"{len(failed_ops)} 条交叉操作失败")
+            if plan.blocked:
+                parts.append(
+                    f"计划被阻断 {len(plan.blocked)} 项（数据冲突/不完整或端口冻结）"
+                )
+            summary["error"] = "；".join(parts)
+
+        self._last_summary = summary
+        audit_fields = {
+            key: value
+            for key, value in summary.items()
+            if key not in ("issues", "failedOps")
+        }
         self._audit.emit(
-            "reconcile",
-            **{key: value for key, value in summary.items() if key != "issues"},
-            issues=len(plan.issues),
+            "reconcile", **audit_fields, issues=len(plan.issues)
         )
         return summary
 
-    def _diff(self, plan: Plan) -> tuple[list[ExecOp], list[ExecOp]]:
-        deletes: list[ExecOp] = []
-        creates: list[ExecOp] = []
+    def _delete_op(self, key: CrossKey, plan: Plan) -> ExecOp:
+        """为现有交叉补全审计/下发日志元数据（下联端口、平面、原目标等）。"""
+        assert self._topology is not None
+        topology = self._topology
+        backup_pod_id = "unknown"
+        plane = "unknown"
+        work_pod_id = "unknown"
+        index = 0
+        count = 0
+        down_port, up_port = key.port_a, key.port_b
 
-        for pod_id, desired in plan.pods.items():
-            if desired is None:
+        found = None
+        for pod_id in sorted(topology.backup_pods):
+            pod = topology.backup_pods[pod_id]
+            links = pod.ocs.get(key.ocs_ip)
+            if links is None:
                 continue
-            applied = self._applied.get(pod_id, {})
-            old_keys = set(applied)
-            new_keys = set(desired.crosses)
+            for token in sorted(links.downlinks, key=natural_key):
+                ports = links.downlinks[token]
+                for position, port in enumerate(ports):
+                    if port == key.port_a or port == key.port_b:
+                        found = (pod_id, links, token, port, position, ports)
+                        break
+                if found is not None:
+                    break
+            if found is not None:
+                break
 
-            # 外部既有交叉不再被期望时，只从「已满足」记录里移除，不生成 DELETE。
-            external = self._external.get(pod_id)
-            if external is not None:
-                remaining = external & new_keys
-                if remaining:
-                    self._external[pod_id] = remaining
-                else:
-                    self._external.pop(pod_id, None)
-            external = self._external.get(pod_id, set())
-
-            for key in old_keys - new_keys:
-                cross = applied[key]
-                deletes.append(
-                    ExecOp(
-                        action="DELETE",
-                        key=key,
-                        plane=cross.plane,
-                        index=cross.index,
-                        count=cross.count,
-                        backup_pod_id=pod_id,
-                        work_pod_id=cross.work_pod_id,
-                        reason=self._delete_reason(desired.work_pod_id, cross),
-                        down_port=cross.down_port,
-                        up_port=cross.up_port,
+        if found is not None:
+            backup_pod_id, links, token, down_port, position, ports = found
+            up_port = key.port_b if down_port == key.port_a else key.port_a
+            index = position + 1
+            count = len(ports)
+            # 另一端若是某条上行链路，可推断原工作节点与平面展示名
+            for (candidate_pod, candidate_plane), uports in sorted(
+                links.uplinks.items()
+            ):
+                if up_port in uports:
+                    work_pod_id = candidate_pod
+                    work_pod = topology.work_pods.get(candidate_pod)
+                    plane = (
+                        work_pod.planes.get(candidate_plane, candidate_plane)
+                        if work_pod is not None
+                        else candidate_plane
                     )
-                )
+                    break
+            if plane == "unknown":
+                plane = token
 
-            old_targets = sorted({item.work_pod_id for item in applied.values()})
-            for key in new_keys - old_keys - external:
-                want = desired.crosses[key]
-                creates.append(
-                    ExecOp(
-                        action="CREATE",
-                        key=key,
-                        plane=want.plane,
-                        index=want.index,
-                        count=want.count,
-                        backup_pod_id=pod_id,
-                        work_pod_id=want.work_pod_id,
-                        reason=self._create_reason(old_targets, want.work_pod_id),
-                        down_port=want.down_port,
-                        up_port=want.up_port,
-                    )
-                )
+        desired = plan.pods.get(backup_pod_id) if backup_pod_id != "unknown" else None
+        if desired is not None and desired.work_pod_id is None:
+            reason = "protection-removed"
+        elif (
+            desired is not None
+            and desired.work_pod_id is not None
+            and work_pod_id not in ("unknown", desired.work_pod_id)
+        ):
+            reason = f"target-changed {work_pod_id}->{desired.work_pod_id}"
+        else:
+            reason = "not-in-desired"
 
-        return deletes, creates
+        return ExecOp(
+            action="DELETE",
+            key=key,
+            plane=plane,
+            index=index,
+            count=count,
+            backup_pod_id=backup_pod_id,
+            work_pod_id=work_pod_id,
+            reason=reason,
+            down_port=down_port,
+            up_port=up_port,
+        )
 
     @staticmethod
-    def _delete_reason(desired_target: str | None, cross: AppliedCross) -> str:
-        if desired_target is None:
-            return "protection-removed"
-        if desired_target != cross.work_pod_id:
-            return f"target-changed {cross.work_pod_id}->{desired_target}"
-        return "pair-changed"
-
-    @staticmethod
-    def _create_reason(old_targets: list[str], new_target: str) -> str:
-        if not old_targets:
-            return f"target-added {new_target}"
-        if new_target not in old_targets:
-            return f"target-changed {','.join(old_targets)}->{new_target}"
-        return "pair-changed"
+    def _failed_op_record(op: ExecOp, result: OpResult) -> dict[str, Any]:
+        record: dict[str, Any] = {
+            "action": op.action,
+            "ocsIp": op.key.ocs_ip,
+            "backupSuperPod": op.backup_pod_id,
+            "workSuperPod": op.work_pod_id,
+            "plane": op.plane,
+            "pair": f"{op.index}/{op.count}",
+            "downPort": op.down_port,
+            "upPort": op.up_port,
+            "error": result.error,
+        }
+        if result.error_code:
+            record["errorCode"] = result.error_code
+        return record
 
     @staticmethod
     def _sort_key(op: ExecOp) -> tuple:
         return (
-            op.key.ocs_ip,
+            natural_key(op.key.ocs_ip),
             natural_key(op.key.port_a),
             natural_key(op.key.port_b),
             op.backup_pod_id,
+        )
+
+    @staticmethod
+    def _key_sort(key: CrossKey) -> tuple:
+        return (
+            natural_key(key.ocs_ip),
+            natural_key(key.port_a),
+            natural_key(key.port_b),
         )
 
     # ------------------------------------------------------------------ 执行
     def _apply(self, action: str, ops: list[ExecOp]) -> list[OpResult]:
         try:
             results = self._gateway.apply(action, ops)
-        except Exception as exc:  # noqa: BLE001 - 执行通道异常不能污染账本
+        except Exception as exc:  # noqa: BLE001 - 执行通道异常按整批失败
             self._audit.emit(
                 "issue",
                 batch=self._batch,
@@ -242,8 +339,7 @@ class OcuService:
             )
             return [OpResult(ok=False, error=f"执行通道异常：{exc}") for _ in ops]
         if len(results) == len(ops):
-            return results
-        # 执行器违约时按失败处理，不猜成功
+            return list(results)
         fixed: list[OpResult] = []
         for position in range(len(ops)):
             if position < len(results):
@@ -274,45 +370,28 @@ class OcuService:
                 fields["errorCode"] = result.error_code
         self._audit.emit("cross_op", **fields)
 
-    def _drop_applied(self, op: ExecOp) -> None:
-        pod_map = self._applied.get(op.backup_pod_id)
-        if not pod_map:
-            return
-        pod_map.pop(op.key, None)
-        if not pod_map:
-            self._applied.pop(op.backup_pod_id, None)
-
-    def _add_applied(self, op: ExecOp) -> None:
-        self._applied.setdefault(op.backup_pod_id, {})[op.key] = AppliedCross(
-            key=op.key,
-            plane=op.plane,
-            index=op.index,
-            count=op.count,
-            work_pod_id=op.work_pod_id,
-            down_port=op.down_port,
-            up_port=op.up_port,
-        )
-
-    def _applied_count(self) -> int:
-        return sum(len(crosses) for crosses in self._applied.values())
-
     # ------------------------------------------------------------------ 查询
     def _skipped(self, trigger: str, reason: str) -> dict:
-        summary = {
+        summary: dict[str, Any] = {
             "batch": self._batch,
             "trigger": trigger,
             "mode": self._gateway.mode,
+            "ok": True,
             "skipped": reason,
             "desiredCrosses": 0,
+            "currentRelated": 0,
             "deletePlanned": 0,
             "deleteOk": 0,
             "deleteFailed": 0,
             "createPlanned": 0,
             "createOk": 0,
             "createFailed": 0,
-            "appliedCrosses": self._applied_count(),
+            "failedOps": [],
+            "errors": [],
+            "blocked": [],
             "issues": [],
         }
+        self._last_summary = summary
         self._audit.emit(
             "reconcile_skipped",
             batch=self._batch,
@@ -324,24 +403,11 @@ class OcuService:
 
     def snapshot(self) -> dict:
         with self._lock:
-            pods = []
-            for pod_id in sorted(self._applied):
-                crosses = self._applied[pod_id]
-                targets = sorted({cross.work_pod_id for cross in crosses.values()})
-                pods.append(
-                    {
-                        "backupSuperPod": pod_id,
-                        "workSuperPod": targets,
-                        "appliedCrosses": len(crosses),
-                        "planes": sorted({cross.plane for cross in crosses.values()}),
-                    }
-                )
             return {
                 "mode": self._gateway.mode,
                 "batch": self._batch,
                 "topologySeen": self._topology is not None,
                 "relationsSeen": self._relations_seen,
                 "relations": len(self._relations),
-                "appliedCrosses": self._applied_count(),
-                "backupSuperPods": pods,
+                "lastReconcile": self._last_summary,
             }

@@ -66,10 +66,11 @@ def run_demo() -> int:
                 "demo_result",
                 step=step["step"],
                 httpStatus=status,
+                ok=summary.get("ok"),
                 skipped=summary.get("skipped"),
                 deletePlanned=summary.get("deletePlanned"),
                 createPlanned=summary.get("createPlanned"),
-                appliedCrosses=summary.get("appliedCrosses"),
+                desiredCrosses=summary.get("desiredCrosses"),
             )
         audit.emit("demo_done", state=service.snapshot())
     finally:

@@ -59,6 +59,11 @@ class OcuRequestHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _send_summary(self, summary: dict) -> None:
+        """成功 200；任何快照/交叉操作失败用 502 报告失败（body 带明细）。"""
+        status = 200 if summary.get("ok", True) else 502
+        self._send(status, summary)
+
     # ------------------------------------------------------------------ 路由
     def do_GET(self) -> None:  # noqa: N802
         path = urlsplit(self.path).path
@@ -74,10 +79,10 @@ class OcuRequestHandler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         try:
             if path == "/api/v1/topology":
-                self._send(200, self.service.handle_topology(self._read_json()))
+                self._send_summary(self.service.handle_topology(self._read_json()))
                 return
             if path == "/api/v1/relations":
-                self._send(200, self.service.handle_relations(self._read_json()))
+                self._send_summary(self.service.handle_relations(self._read_json()))
                 return
             self._send(404, {"error": f"未知路径 {path}"})
         except PayloadError as exc:

@@ -12,9 +12,19 @@ class RecordingGateway:
 
     def __init__(self):
         self.calls = []
+        self.crosses = {}
+
+    def snapshot(self, ocs_ip):
+        return set(self.crosses.get(ocs_ip, set()))
 
     def apply(self, action, ops):
         self.calls.append((action, list(ops)))
+        for op in ops:
+            store = self.crosses.setdefault(op.key.ocs_ip, set())
+            if action == "CREATE":
+                store.add(op.key)
+            else:
+                store.discard(op.key)
         return [OpResult(ok=True) for _ in ops]
 
 
@@ -54,9 +64,12 @@ class ScenarioTest(unittest.TestCase):
     def _assert_summary(self, summary, expected):
         if "skipped" in expected:
             self.assertEqual(summary.get("skipped"), expected["skipped"])
+        self.assertTrue(summary["ok"], summary)
         self.assertEqual(summary["deletePlanned"], expected["delete"])
         self.assertEqual(summary["createPlanned"], expected["create"])
-        self.assertEqual(summary["appliedCrosses"], expected["applied"])
+        self.assertEqual(
+            summary["desiredCrosses"], expected["desiredCrosses"]
+        )
 
     def _assert_calls(self, calls, summary, expected):
         actions = [action for action, _ in calls]

@@ -469,7 +469,7 @@ class NceTGateway:
             for index in pending:
                 results[index] = OpResult(
                     ok=False,
-                    error=f"越界变更（非本批端口对）：{sample}，已停止并保留账本",
+                    error=f"越界变更（非本批端口对）：{sample}，已停止并保持设备现状",
                     verified=True,
                 )
             return

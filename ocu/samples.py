@@ -40,6 +40,21 @@ def topology() -> dict:
     return _load("topology.json")
 
 
+def topology_multi_oxc() -> dict:
+    """手绘多 OXC 拓扑样例（2 台 OXC 并行、NPU server 16 卡 × 7 端口）。"""
+    return _load("topology-multi-oxc.json")
+
+
+def topology_npu_8x7() -> dict:
+    """新版真实形态样例：8 个 NPU ×7 端口、每 OXC–L 12 条上联（8 条被既有交叉占用）。"""
+    return _load("topology-npu8x7.json")
+
+
+def relations_multi_oxc() -> dict:
+    """多 OXC 拓扑对应的保护关系：NPU server(192.0.2.10) → work-sn-01。"""
+    return _load("relations-multi-w1.json")
+
+
 def relations(work_pod_id: str | None = None) -> dict:
     try:
         name = _RELATIONS_FILES[work_pod_id]

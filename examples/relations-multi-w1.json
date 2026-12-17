@@ -1,0 +1,8 @@
+{
+  "backupRelations": [
+    {
+      "backupServerIP": "192.0.2.10",
+      "physicalSuperPodId": "work-sn-01"
+    }
+  ]
+}

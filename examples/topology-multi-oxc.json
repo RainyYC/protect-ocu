@@ -1,0 +1,1525 @@
+{
+  "_note": "手绘多 OXC 拓扑示例：保护超节点含 1 台 NPU server + 2 台 OXC；NPU server 16 卡 × 每卡 7 端口（NPU0..NPU7 接 OXC1，NPU8..NPU15 接 OXC2），NPU 端口名中 '-' 后的编号即平面号；工作超节点含 7 台交换机 L1..L7，planeId 为 p1..p7。每台 OXC 到每台 L 有 8 条平行边。interDeviceLinks 的 linkType 暂填文档已有枚举 AI_SERVER_TO_ELECTRIC_SWITCH（仅占位），消费方应按两端设备 IP 对应的 deviceType（AI_SERVER ↔ OCS）识别，不依赖 linkType。OXC 端口名、L 设备 mgmtIp 为示例值。",
+  "backupSuperPods": [
+    {
+      "superNodeId": "backup-sn-01",
+      "devices": [
+        {
+          "mgmtIp": "192.0.2.10",
+          "deviceType": "AI_SERVER"
+        },
+        {
+          "mgmtIp": "192.0.2.11",
+          "deviceType": "OCS"
+        },
+        {
+          "mgmtIp": "192.0.2.12",
+          "deviceType": "OCS"
+        }
+      ],
+      "intraDeviceLinks": [],
+      "interDeviceLinks": [
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU0-1",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "1",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU0-2",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "2",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU0-3",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "3",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU0-4",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "4",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU0-5",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "5",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU0-6",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "6",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU0-7",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "7",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU1-1",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "8",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU1-2",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "9",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU1-3",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "10",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU1-4",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "11",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU1-5",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "12",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU1-6",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "13",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU1-7",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "14",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU2-1",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "15",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU2-2",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "16",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU2-3",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "17",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU2-4",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "18",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU2-5",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "19",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU2-6",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "20",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU2-7",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "21",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU3-1",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "22",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU3-2",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "23",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU3-3",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "24",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU3-4",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "25",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU3-5",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "26",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU3-6",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "27",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU3-7",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "28",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU4-1",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "29",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU4-2",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "30",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU4-3",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "31",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU4-4",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "32",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU4-5",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "33",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU4-6",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "34",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU4-7",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "35",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU5-1",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "36",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU5-2",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "37",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU5-3",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "38",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU5-4",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "39",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU5-5",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "40",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU5-6",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "41",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU5-7",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "42",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU6-1",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "43",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU6-2",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "44",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU6-3",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "45",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU6-4",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "46",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU6-5",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "47",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU6-6",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "48",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU6-7",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "49",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU7-1",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "50",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU7-2",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "51",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU7-3",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "52",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU7-4",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "53",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU7-5",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "54",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU7-6",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "55",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU7-7",
+          "dstDeviceIp": "192.0.2.11",
+          "dstPortName": "56",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU8-1",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "1",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU8-2",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "2",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU8-3",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "3",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU8-4",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "4",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU8-5",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "5",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU8-6",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "6",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU8-7",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "7",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU9-1",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "8",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU9-2",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "9",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU9-3",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "10",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU9-4",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "11",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU9-5",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "12",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU9-6",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "13",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU9-7",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "14",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU10-1",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "15",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU10-2",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "16",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU10-3",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "17",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU10-4",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "18",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU10-5",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "19",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU10-6",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "20",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU10-7",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "21",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU11-1",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "22",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU11-2",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "23",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU11-3",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "24",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU11-4",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "25",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU11-5",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "26",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU11-6",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "27",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU11-7",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "28",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU12-1",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "29",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU12-2",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "30",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU12-3",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "31",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU12-4",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "32",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU12-5",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "33",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU12-6",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "34",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU12-7",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "35",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU13-1",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "36",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU13-2",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "37",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU13-3",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "38",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU13-4",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "39",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU13-5",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "40",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU13-6",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "41",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU13-7",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "42",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU14-1",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "43",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU14-2",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "44",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU14-3",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "45",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU14-4",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "46",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU14-5",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "47",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU14-6",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "48",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU14-7",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "49",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU15-1",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "50",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU15-2",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "51",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU15-3",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "52",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU15-4",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "53",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU15-5",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "54",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU15-6",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "55",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        },
+        {
+          "srcDeviceIp": "192.0.2.10",
+          "srcPortName": "NPU15-7",
+          "dstDeviceIp": "192.0.2.12",
+          "dstPortName": "56",
+          "linkType": "AI_SERVER_TO_ELECTRIC_SWITCH"
+        }
+      ],
+      "crossSuperPodLinks": [
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "57",
+          "workSwitchIp": "L1",
+          "workSwitchPortName": "1"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "58",
+          "workSwitchIp": "L1",
+          "workSwitchPortName": "2"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "59",
+          "workSwitchIp": "L1",
+          "workSwitchPortName": "3"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "60",
+          "workSwitchIp": "L1",
+          "workSwitchPortName": "4"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "61",
+          "workSwitchIp": "L1",
+          "workSwitchPortName": "5"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "62",
+          "workSwitchIp": "L1",
+          "workSwitchPortName": "6"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "63",
+          "workSwitchIp": "L1",
+          "workSwitchPortName": "7"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "64",
+          "workSwitchIp": "L1",
+          "workSwitchPortName": "8"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "65",
+          "workSwitchIp": "L2",
+          "workSwitchPortName": "1"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "66",
+          "workSwitchIp": "L2",
+          "workSwitchPortName": "2"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "67",
+          "workSwitchIp": "L2",
+          "workSwitchPortName": "3"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "68",
+          "workSwitchIp": "L2",
+          "workSwitchPortName": "4"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "69",
+          "workSwitchIp": "L2",
+          "workSwitchPortName": "5"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "70",
+          "workSwitchIp": "L2",
+          "workSwitchPortName": "6"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "71",
+          "workSwitchIp": "L2",
+          "workSwitchPortName": "7"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "72",
+          "workSwitchIp": "L2",
+          "workSwitchPortName": "8"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "73",
+          "workSwitchIp": "L3",
+          "workSwitchPortName": "1"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "74",
+          "workSwitchIp": "L3",
+          "workSwitchPortName": "2"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "75",
+          "workSwitchIp": "L3",
+          "workSwitchPortName": "3"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "76",
+          "workSwitchIp": "L3",
+          "workSwitchPortName": "4"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "77",
+          "workSwitchIp": "L3",
+          "workSwitchPortName": "5"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "78",
+          "workSwitchIp": "L3",
+          "workSwitchPortName": "6"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "79",
+          "workSwitchIp": "L3",
+          "workSwitchPortName": "7"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "80",
+          "workSwitchIp": "L3",
+          "workSwitchPortName": "8"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "81",
+          "workSwitchIp": "L4",
+          "workSwitchPortName": "1"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "82",
+          "workSwitchIp": "L4",
+          "workSwitchPortName": "2"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "83",
+          "workSwitchIp": "L4",
+          "workSwitchPortName": "3"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "84",
+          "workSwitchIp": "L4",
+          "workSwitchPortName": "4"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "85",
+          "workSwitchIp": "L4",
+          "workSwitchPortName": "5"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "86",
+          "workSwitchIp": "L4",
+          "workSwitchPortName": "6"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "87",
+          "workSwitchIp": "L4",
+          "workSwitchPortName": "7"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "88",
+          "workSwitchIp": "L4",
+          "workSwitchPortName": "8"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "89",
+          "workSwitchIp": "L5",
+          "workSwitchPortName": "1"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "90",
+          "workSwitchIp": "L5",
+          "workSwitchPortName": "2"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "91",
+          "workSwitchIp": "L5",
+          "workSwitchPortName": "3"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "92",
+          "workSwitchIp": "L5",
+          "workSwitchPortName": "4"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "93",
+          "workSwitchIp": "L5",
+          "workSwitchPortName": "5"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "94",
+          "workSwitchIp": "L5",
+          "workSwitchPortName": "6"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "95",
+          "workSwitchIp": "L5",
+          "workSwitchPortName": "7"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "96",
+          "workSwitchIp": "L5",
+          "workSwitchPortName": "8"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "97",
+          "workSwitchIp": "L6",
+          "workSwitchPortName": "1"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "98",
+          "workSwitchIp": "L6",
+          "workSwitchPortName": "2"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "99",
+          "workSwitchIp": "L6",
+          "workSwitchPortName": "3"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "100",
+          "workSwitchIp": "L6",
+          "workSwitchPortName": "4"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "101",
+          "workSwitchIp": "L6",
+          "workSwitchPortName": "5"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "102",
+          "workSwitchIp": "L6",
+          "workSwitchPortName": "6"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "103",
+          "workSwitchIp": "L6",
+          "workSwitchPortName": "7"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "104",
+          "workSwitchIp": "L6",
+          "workSwitchPortName": "8"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "105",
+          "workSwitchIp": "L7",
+          "workSwitchPortName": "1"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "106",
+          "workSwitchIp": "L7",
+          "workSwitchPortName": "2"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "107",
+          "workSwitchIp": "L7",
+          "workSwitchPortName": "3"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "108",
+          "workSwitchIp": "L7",
+          "workSwitchPortName": "4"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "109",
+          "workSwitchIp": "L7",
+          "workSwitchPortName": "5"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "110",
+          "workSwitchIp": "L7",
+          "workSwitchPortName": "6"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "111",
+          "workSwitchIp": "L7",
+          "workSwitchPortName": "7"
+        },
+        {
+          "backupOcsIp": "192.0.2.11",
+          "backupOcsPortName": "112",
+          "workSwitchIp": "L7",
+          "workSwitchPortName": "8"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "57",
+          "workSwitchIp": "L1",
+          "workSwitchPortName": "9"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "58",
+          "workSwitchIp": "L1",
+          "workSwitchPortName": "10"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "59",
+          "workSwitchIp": "L1",
+          "workSwitchPortName": "11"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "60",
+          "workSwitchIp": "L1",
+          "workSwitchPortName": "12"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "61",
+          "workSwitchIp": "L1",
+          "workSwitchPortName": "13"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "62",
+          "workSwitchIp": "L1",
+          "workSwitchPortName": "14"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "63",
+          "workSwitchIp": "L1",
+          "workSwitchPortName": "15"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "64",
+          "workSwitchIp": "L1",
+          "workSwitchPortName": "16"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "65",
+          "workSwitchIp": "L2",
+          "workSwitchPortName": "9"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "66",
+          "workSwitchIp": "L2",
+          "workSwitchPortName": "10"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "67",
+          "workSwitchIp": "L2",
+          "workSwitchPortName": "11"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "68",
+          "workSwitchIp": "L2",
+          "workSwitchPortName": "12"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "69",
+          "workSwitchIp": "L2",
+          "workSwitchPortName": "13"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "70",
+          "workSwitchIp": "L2",
+          "workSwitchPortName": "14"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "71",
+          "workSwitchIp": "L2",
+          "workSwitchPortName": "15"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "72",
+          "workSwitchIp": "L2",
+          "workSwitchPortName": "16"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "73",
+          "workSwitchIp": "L3",
+          "workSwitchPortName": "9"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "74",
+          "workSwitchIp": "L3",
+          "workSwitchPortName": "10"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "75",
+          "workSwitchIp": "L3",
+          "workSwitchPortName": "11"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "76",
+          "workSwitchIp": "L3",
+          "workSwitchPortName": "12"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "77",
+          "workSwitchIp": "L3",
+          "workSwitchPortName": "13"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "78",
+          "workSwitchIp": "L3",
+          "workSwitchPortName": "14"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "79",
+          "workSwitchIp": "L3",
+          "workSwitchPortName": "15"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "80",
+          "workSwitchIp": "L3",
+          "workSwitchPortName": "16"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "81",
+          "workSwitchIp": "L4",
+          "workSwitchPortName": "9"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "82",
+          "workSwitchIp": "L4",
+          "workSwitchPortName": "10"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "83",
+          "workSwitchIp": "L4",
+          "workSwitchPortName": "11"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "84",
+          "workSwitchIp": "L4",
+          "workSwitchPortName": "12"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "85",
+          "workSwitchIp": "L4",
+          "workSwitchPortName": "13"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "86",
+          "workSwitchIp": "L4",
+          "workSwitchPortName": "14"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "87",
+          "workSwitchIp": "L4",
+          "workSwitchPortName": "15"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "88",
+          "workSwitchIp": "L4",
+          "workSwitchPortName": "16"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "89",
+          "workSwitchIp": "L5",
+          "workSwitchPortName": "9"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "90",
+          "workSwitchIp": "L5",
+          "workSwitchPortName": "10"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "91",
+          "workSwitchIp": "L5",
+          "workSwitchPortName": "11"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "92",
+          "workSwitchIp": "L5",
+          "workSwitchPortName": "12"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "93",
+          "workSwitchIp": "L5",
+          "workSwitchPortName": "13"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "94",
+          "workSwitchIp": "L5",
+          "workSwitchPortName": "14"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "95",
+          "workSwitchIp": "L5",
+          "workSwitchPortName": "15"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "96",
+          "workSwitchIp": "L5",
+          "workSwitchPortName": "16"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "97",
+          "workSwitchIp": "L6",
+          "workSwitchPortName": "9"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "98",
+          "workSwitchIp": "L6",
+          "workSwitchPortName": "10"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "99",
+          "workSwitchIp": "L6",
+          "workSwitchPortName": "11"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "100",
+          "workSwitchIp": "L6",
+          "workSwitchPortName": "12"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "101",
+          "workSwitchIp": "L6",
+          "workSwitchPortName": "13"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "102",
+          "workSwitchIp": "L6",
+          "workSwitchPortName": "14"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "103",
+          "workSwitchIp": "L6",
+          "workSwitchPortName": "15"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "104",
+          "workSwitchIp": "L6",
+          "workSwitchPortName": "16"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "105",
+          "workSwitchIp": "L7",
+          "workSwitchPortName": "9"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "106",
+          "workSwitchIp": "L7",
+          "workSwitchPortName": "10"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "107",
+          "workSwitchIp": "L7",
+          "workSwitchPortName": "11"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "108",
+          "workSwitchIp": "L7",
+          "workSwitchPortName": "12"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "109",
+          "workSwitchIp": "L7",
+          "workSwitchPortName": "13"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "110",
+          "workSwitchIp": "L7",
+          "workSwitchPortName": "14"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "111",
+          "workSwitchIp": "L7",
+          "workSwitchPortName": "15"
+        },
+        {
+          "backupOcsIp": "192.0.2.12",
+          "backupOcsPortName": "112",
+          "workSwitchIp": "L7",
+          "workSwitchPortName": "16"
+        }
+      ]
+    }
+  ],
+  "workSuperPods": [
+    {
+      "physicalSuperPodId": "work-sn-01",
+      "devices": [
+        {
+          "mgmtIp": "L1",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p1"
+        },
+        {
+          "mgmtIp": "L2",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p2"
+        },
+        {
+          "mgmtIp": "L3",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p3"
+        },
+        {
+          "mgmtIp": "L4",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p4"
+        },
+        {
+          "mgmtIp": "L5",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p5"
+        },
+        {
+          "mgmtIp": "L6",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p6"
+        },
+        {
+          "mgmtIp": "L7",
+          "deviceType": "L2_SWITCH",
+          "planeId": "p7"
+        }
+      ]
+    }
+  ]
+}
